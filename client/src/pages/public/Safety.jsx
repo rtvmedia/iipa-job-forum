@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import useSEO from '../../hooks/useSEO';
@@ -18,6 +19,7 @@ const TIPS = [
 ];
 
 export default function Safety() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   useSEO({
@@ -48,9 +50,9 @@ export default function Safety() {
   return (
     <div>
       <section style={{ background:'linear-gradient(135deg, #062b56 0%, #0a4a8c 100%)', padding:'48px 16px', textAlign:'center' }}>
-        <h1 style={{ fontWeight:700, fontSize:'clamp(1.6rem,3vw,2.2rem)', color:'white', marginBottom:'8px' }}>🛡️ Stay Safe & Report a Scam</h1>
+        <h1 style={{ fontWeight:700, fontSize:'clamp(1.6rem,3vw,2.2rem)', color:'white', marginBottom:'8px' }}>🛡️ {t('safety.title')}</h1>
         <p style={{ color:'rgba(255,255,255,0.75)', maxWidth:'560px', margin:'0 auto', fontSize:'14px', lineHeight:1.6 }}>
-          IIPA Jobs is free for job seekers, always. Here's how to spot and report a scam.
+          {t('safety.subtitle')}
         </p>
       </section>
 

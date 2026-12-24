@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 export default function Footer() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [settings, setSettings] = useState({});
   const [hasEvents, setHasEvents] = useState(false);
@@ -61,13 +63,13 @@ export default function Footer() {
           )}
         </div>
         <div>
-          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>For Job Seekers</h4>
+          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>{t('footer.forJobSeekers')}</h4>
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', fontSize:'13px' }}>
-            <Link to="/jobs"             style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Browse Jobs</Link>
-            <Link to="/register"         style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Create Profile</Link>
-            <Link to="/seeker/dashboard" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>My Applications</Link>
-            <Link to="/safety"           style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Stay Safe / Report a Scam</Link>
-            <Link to="/guidance"         style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Job Search Guidance</Link>
+            <Link to="/jobs"             style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.browseJobs')}</Link>
+            <Link to="/register"         style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.createProfile')}</Link>
+            <Link to="/seeker/dashboard" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.myApplications')}</Link>
+            <Link to="/safety"           style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.staySafe')}</Link>
+            <Link to="/guidance"         style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.guidance')}</Link>
           </div>
           {showSeekerBarcode && (
             <a href={settings.seekerWhatsappUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ display:'inline-block', marginTop:'14px' }}>
@@ -77,10 +79,10 @@ export default function Footer() {
           )}
         </div>
         <div>
-          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>For Employers</h4>
+          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>{t('footer.forEmployers')}</h4>
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', fontSize:'13px' }}>
-            <Link to="/employers"           style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Post a Job</Link>
-            <Link to="/recruiter/dashboard" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Recruiter Dashboard</Link>
+            <Link to="/employers"           style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.postJob')}</Link>
+            <Link to="/recruiter/dashboard" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.recruiterDashboard')}</Link>
           </div>
           {showEmployerBarcode && (
             <a href={settings.employerWhatsappUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ display:'inline-block', marginTop:'14px' }}>
@@ -90,20 +92,20 @@ export default function Footer() {
           )}
         </div>
         <div>
-          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>Company</h4>
+          <h4 style={{ color:'white', fontWeight:600, fontSize:'14px', marginBottom:'12px' }}>{t('footer.company')}</h4>
           <div style={{ display:'flex', flexDirection:'column', gap:'8px', fontSize:'13px' }}>
-            <Link to="/about"   style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>About Us</Link>
-            <Link to="/contact" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Contact</Link>
-            <Link to="/privacy" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Privacy Policy</Link>
-            <Link to="/terms" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Terms & Conditions</Link>
-            {hasEvents && <Link to="/#events" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>Events</Link>}
+            <Link to="/about"   style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.aboutUs')}</Link>
+            <Link to="/contact" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.contact')}</Link>
+            <Link to="/privacy" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.privacy')}</Link>
+            <Link to="/terms" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.terms')}</Link>
+            {hasEvents && <Link to="/#events" style={{ color:'rgba(255,255,255,0.65)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{t('footer.events')}</Link>}
             {settings.contactEmail && <a href={`mailto:${settings.contactEmail}`} style={{ color:'rgba(255,255,255,0.65)', wordBreak:'break-all' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.65)'}>{settings.contactEmail}</a>}
           </div>
         </div>
       </div>
 
       <div style={{ borderTop:'1px solid rgba(255,255,255,0.1)', textAlign:'center', padding:'16px', fontSize:'12px', color:'rgba(255,255,255,0.4)' }}>
-        © {new Date().getFullYear()} IIPA JOBS. All rights reserved.
+        © {new Date().getFullYear()} IIPA JOBS. {t('footer.rightsReserved')}
       </div>
     </footer>
   );

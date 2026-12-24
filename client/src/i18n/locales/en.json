@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "home": "Home",
+    "findJobs": "Find Jobs",
+    "jobSearch": "Job Search",
+    "jobsByLocation": "Jobs by Location",
+    "jobsByCompanies": "Jobs by Companies",
+    "executiveJobs": "Executive Jobs",
+    "remoteJobs": "Remote Jobs",
+    "salaries": "Salaries",
+    "createProfile": "Create Profile",
+    "guidance": "Job Search Guidance",
+    "postJob": "Post a Job",
+    "findCandidates": "Find Candidates",
+    "signIn": "Sign In",
+    "getStarted": "Get Started",
+    "areYouEmployer": "Are you an Employer?",
+    "registerAsEmployer": "Register as Employer",
+    "logout": "Logout",
+    "installApp": "Install App",
+    "uninstallApp": "Uninstall App"
+  },
+  "footer": {
+    "forJobSeekers": "For Job Seekers",
+    "browseJobs": "Browse Jobs",
+    "createProfile": "Create Profile",
+    "myApplications": "My Applications",
+    "staySafe": "Stay Safe / Report a Scam",
+    "guidance": "Job Search Guidance",
+    "forEmployers": "For Employers",
+    "postJob": "Post a Job",
+    "recruiterDashboard": "Recruiter Dashboard",
+    "company": "Company",
+    "aboutUs": "About Us",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "events": "Events",
+    "rightsReserved": "All rights reserved."
+  },
+  "guidance": {
+    "title": "Job Search Guidance",
+    "subtitle": "Practical help with your resume, cover letter and interview prep — free, for every job seeker.",
+    "pickField": "Pick your field for a tailored tip",
+    "sections": {
+      "resume": "Resume & CV",
+      "coverLetter": "Cover Letters",
+      "interview": "Interview Preparation",
+      "strategy": "Application Strategy",
+      "templates": "Templates & Downloads",
+      "community": "Mentorship & Referrals"
+    }
+  },
+  "safety": {
+    "title": "Stay Safe & Report a Scam",
+    "subtitle": "IIPA Jobs is free for job seekers, always. Here's how to spot and report a scam."
+  },
+  "language": "Language"
+}

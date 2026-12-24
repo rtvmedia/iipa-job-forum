@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "findJobs": "البحث عن وظائف",
+    "jobSearch": "البحث عن وظيفة",
+    "jobsByLocation": "الوظائف حسب الموقع",
+    "jobsByCompanies": "الوظائف حسب الشركة",
+    "executiveJobs": "الوظائف التنفيذية",
+    "remoteJobs": "وظائف عن بُعد",
+    "salaries": "الرواتب",
+    "createProfile": "إنشاء الملف الشخصي",
+    "guidance": "إرشادات البحث عن وظيفة",
+    "postJob": "نشر وظيفة",
+    "findCandidates": "البحث عن مرشحين",
+    "signIn": "تسجيل الدخول",
+    "getStarted": "ابدأ الآن",
+    "areYouEmployer": "هل أنت صاحب عمل؟",
+    "registerAsEmployer": "التسجيل كصاحب عمل",
+    "logout": "تسجيل الخروج",
+    "installApp": "تثبيت التطبيق",
+    "uninstallApp": "إلغاء تثبيت التطبيق"
+  },
+  "footer": {
+    "forJobSeekers": "للباحثين عن عمل",
+    "browseJobs": "تصفح الوظائف",
+    "createProfile": "إنشاء الملف الشخصي",
+    "myApplications": "طلباتي",
+    "staySafe": "ابق آمنًا / الإبلاغ عن احتيال",
+    "guidance": "إرشادات البحث عن وظيفة",
+    "forEmployers": "لأصحاب العمل",
+    "postJob": "نشر وظيفة",
+    "recruiterDashboard": "لوحة تحكم صاحب العمل",
+    "company": "الشركة",
+    "aboutUs": "من نحن",
+    "contact": "اتصل بنا",
+    "privacy": "سياسة الخصوصية",
+    "terms": "الشروط والأحكام",
+    "events": "الفعاليات",
+    "rightsReserved": "جميع الحقوق محفوظة."
+  },
+  "guidance": {
+    "title": "إرشادات البحث عن وظيفة",
+    "subtitle": "مساعدة عملية في سيرتك الذاتية وخطاب التقديم والتحضير للمقابلة — مجانًا، لكل باحث عن عمل.",
+    "pickField": "اختر مجالك للحصول على نصيحة مخصصة",
+    "sections": {
+      "resume": "السيرة الذاتية",
+      "coverLetter": "خطابات التقديم",
+      "interview": "التحضير للمقابلة",
+      "strategy": "استراتيجية التقديم",
+      "templates": "القوالب والتنزيلات",
+      "community": "الإرشاد والإحالات"
+    }
+  },
+  "safety": {
+    "title": "ابق آمنًا وأبلغ عن الاحتيال",
+    "subtitle": "منصة IIPA Jobs مجانية دائمًا للباحثين عن عمل. إليك كيفية اكتشاف الاحتيال والإبلاغ عنه."
+  },
+  "language": "اللغة"
+}

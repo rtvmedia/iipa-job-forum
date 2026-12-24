@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import InstallApp from './InstallApp';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const dashboardPath = (role) => ({
   recruiter:   '/recruiter/dashboard',
@@ -10,16 +12,16 @@ const dashboardPath = (role) => ({
   coordinator: '/coordinator/dashboard',
 }[role] || '/seeker/dashboard');
 
-const FIND_JOBS_MENU = [
-  { label:'Job Search',        to:'/jobs' },
-  { label:'Jobs by Location',  to:'/jobs?view=location' },
-  { label:'Jobs by Companies', to:'/jobs?view=companies' },
-  { label:'Executive Jobs',    to:'/jobs?search=Executive' },
-  { label:'Remote Jobs',       to:'/jobs?type=remote' },
-  { label:'Salaries',          to:'/jobs?view=salaries' },
-];
-
 export default function Navbar() {
+  const { t } = useTranslation();
+  const FIND_JOBS_MENU = [
+    { label:t('nav.jobSearch'),        to:'/jobs' },
+    { label:t('nav.jobsByLocation'),  to:'/jobs?view=location' },
+    { label:t('nav.jobsByCompanies'), to:'/jobs?view=companies' },
+    { label:t('nav.executiveJobs'),    to:'/jobs?search=Executive' },
+    { label:t('nav.remoteJobs'),       to:'/jobs?type=remote' },
+    { label:t('nav.salaries'),          to:'/jobs?view=salaries' },
+  ];
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -82,12 +84,12 @@ export default function Navbar() {
 
         {/* Desktop nav */}
         <div style={{ display:'flex', alignItems:'center', gap:'22px', fontSize:'14px' }} className="desk-nav" ref={menuRef}>
-          <Link to="/" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Home</Link>
+          <Link to="/" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>{t('nav.home')}</Link>
 
           {isEmployerContext ? (
             <>
-              <Link to="/employers?tab=postjob" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Post a Job</Link>
-              <Link to="/employers?tab=candidates" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Find Candidates</Link>
+              <Link to="/employers?tab=postjob" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>{t('nav.postJob')}</Link>
+              <Link to="/employers?tab=candidates" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>{t('nav.findCandidates')}</Link>
             </>
           ) : (
             <>
@@ -95,7 +97,7 @@ export default function Navbar() {
                 <button onClick={() => setFindJobsOpen(o => !o)} aria-haspopup="true" aria-expanded={findJobsOpen}
                   style={{ background:'none', border:'none', color:'rgba(255,255,255,0.85)', fontSize:'14px', cursor:'pointer', display:'flex', alignItems:'center', gap:'4px', padding:0 }}
                   onMouseEnter={e=>e.currentTarget.style.color='#FF9933'} onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.85)'}>
-                  Find Jobs <span style={{ fontSize:'10px', transform: findJobsOpen ? 'rotate(180deg)' : 'none', transition:'transform 0.15s' }}>▾</span>
+                  {t('nav.findJobs')} <span style={{ fontSize:'10px', transform: findJobsOpen ? 'rotate(180deg)' : 'none', transition:'transform 0.15s' }}>▾</span>
                 </button>
                 {findJobsOpen && (
                   <div style={{ position:'absolute', top:'28px', left:0, background:'#fff', borderRadius:'10px', boxShadow:'0 12px 30px rgba(0,0,0,0.2)', minWidth:'190px', overflow:'hidden', zIndex:80 }}>
@@ -110,14 +112,15 @@ export default function Navbar() {
                 )}
               </div>
 
-              <Link to="/register?role=seeker" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Create Profile</Link>
-              <Link to="/guidance" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Job Search Guidance</Link>
+              <Link to="/register?role=seeker" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>{t('nav.createProfile')}</Link>
+              <Link to="/guidance" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>{t('nav.guidance')}</Link>
             </>
           )}
         </div>
 
         {/* Desktop auth */}
         <div style={{ display:'flex', alignItems:'center', gap:'10px' }} className="desk-nav">
+          <LanguageSwitcher variant="desktop" />
           <InstallApp variant="desktop" />
           {user ? (
             <>
@@ -127,27 +130,27 @@ export default function Navbar() {
               </Link>
               <button onClick={handleLogout}
                 style={{ background:'#FF9933', color:'#1a237e', fontWeight:600, fontSize:'13px', padding:'6px 16px', borderRadius:'16px', border:'none' }}>
-                Logout
+                {t('nav.logout')}
               </button>
             </>
           ) : isEmployerContext ? (
             <>
-              <Link to="/login" style={{ color:'rgba(255,255,255,0.85)', fontSize:'14px' }}>Sign In</Link>
+              <Link to="/login" style={{ color:'rgba(255,255,255,0.85)', fontSize:'14px' }}>{t('nav.signIn')}</Link>
               <Link to="/register?role=recruiter"
                 style={{ background:'linear-gradient(135deg, #0d9488, #0f766e)', color:'#fff', fontWeight:700, fontSize:'13px', padding:'6px 16px', borderRadius:'16px', boxShadow:'0 2px 8px rgba(13,148,136,0.4)' }}>
-                Register as Employer
+                {t('nav.registerAsEmployer')}
               </Link>
             </>
           ) : (
             <>
-              <Link to="/login" style={{ color:'rgba(255,255,255,0.85)', fontSize:'14px' }}>Sign In</Link>
+              <Link to="/login" style={{ color:'rgba(255,255,255,0.85)', fontSize:'14px' }}>{t('nav.signIn')}</Link>
               <Link to="/register?role=seeker"
                 style={{ background:'#FF9933', color:'#1a237e', fontWeight:600, fontSize:'13px', padding:'6px 16px', borderRadius:'16px' }}>
-                Get Started
+                {t('nav.getStarted')}
               </Link>
               <Link to="/employers"
                 style={{ background:'linear-gradient(135deg, #0d9488, #0f766e)', color:'#fff', fontWeight:700, fontSize:'13px', padding:'6px 16px', borderRadius:'16px', boxShadow:'0 2px 8px rgba(13,148,136,0.4)' }}>
-                Are you an Employer?
+                {t('nav.areYouEmployer')}
               </Link>
             </>
           )}
@@ -171,11 +174,11 @@ export default function Navbar() {
           <button onClick={() => setOpen(false)} aria-label="Close menu" style={{ background:'none', border:'none', color:'white', fontSize:'22px', lineHeight:1, padding:'4px 8px', cursor:'pointer' }}>×</button>
         </div>
         <div style={{ padding:'4px 20px 24px', display:'flex', flexDirection:'column', gap:'4px' }}>
-          <Link to="/" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Home</Link>
+          <Link to="/" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>{t('nav.home')}</Link>
           {isEmployerContext ? (
             <>
-              <Link to="/employers?tab=postjob" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Post a Job</Link>
-              <Link to="/employers?tab=candidates" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Find Candidates</Link>
+              <Link to="/employers?tab=postjob" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>{t('nav.postJob')}</Link>
+              <Link to="/employers?tab=candidates" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>{t('nav.findCandidates')}</Link>
             </>
           ) : (
             <>
@@ -185,12 +188,13 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <Link to="/register?role=seeker" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Create Profile</Link>
-              <Link to="/guidance" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Job Search Guidance</Link>
+              <Link to="/register?role=seeker" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>{t('nav.createProfile')}</Link>
+              <Link to="/guidance" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>{t('nav.guidance')}</Link>
             </>
           )}
 
           <div style={{ paddingTop:'16px', display:'flex', flexDirection:'column', gap:'10px' }}>
+            <LanguageSwitcher variant="mobile" />
             <InstallApp variant="mobile" />
             {user ? (
               <>
@@ -200,33 +204,33 @@ export default function Navbar() {
                 </Link>
                 <button onClick={handleLogout}
                   style={{ background:'#FF9933', color:'#1a237e', fontWeight:600, fontSize:'14px', padding:'12px', borderRadius:'8px', border:'none', textAlign:'center' }}>
-                  Logout
+                  {t('nav.logout')}
                 </button>
               </>
             ) : isEmployerContext ? (
               <>
                 <Link to="/login" onClick={() => setOpen(false)}
                   style={{ color:'rgba(255,255,255,0.85)', fontSize:'15px', textAlign:'center', padding:'12px', border:'1px solid rgba(255,255,255,0.3)', borderRadius:'8px' }}>
-                  Sign In
+                  {t('nav.signIn')}
                 </Link>
                 <Link to="/register?role=recruiter" onClick={() => setOpen(false)}
                   style={{ background:'#0d9488', color:'#fff', fontWeight:700, fontSize:'14px', padding:'12px', borderRadius:'8px', textAlign:'center' }}>
-                  Register as Employer
+                  {t('nav.registerAsEmployer')}
                 </Link>
               </>
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)}
                   style={{ color:'rgba(255,255,255,0.85)', fontSize:'15px', textAlign:'center', padding:'12px', border:'1px solid rgba(255,255,255,0.3)', borderRadius:'8px' }}>
-                  Sign In
+                  {t('nav.signIn')}
                 </Link>
                 <Link to="/register?role=seeker" onClick={() => setOpen(false)}
                   style={{ background:'#FF9933', color:'#1a237e', fontWeight:600, fontSize:'14px', padding:'12px', borderRadius:'8px', textAlign:'center' }}>
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
                 <Link to="/employers" onClick={() => setOpen(false)}
                   style={{ background:'#0d9488', color:'#fff', fontWeight:700, fontSize:'14px', padding:'12px', borderRadius:'8px', textAlign:'center' }}>
-                  Are you an Employer?
+                  {t('nav.areYouEmployer')}
                 </Link>
               </>
             )}

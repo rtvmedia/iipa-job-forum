@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSEO from '../../hooks/useSEO';
 import { CATEGORIES } from '../../constants/categories';
+import { useTranslation } from 'react-i18next';
 
 const BLUE = '#0a66c2';
 
@@ -27,16 +28,16 @@ const FIELD_TIPS = {
   'HR & Administration': 'Highlight the size of the workforce you\'ve supported and any systems experience (HRIS, payroll platforms).',
 };
 
-const SECTIONS = [
-  { id:'resume', label:'Resume & CV' },
-  { id:'cover-letter', label:'Cover Letters' },
-  { id:'interview', label:'Interview Preparation' },
-  { id:'strategy', label:'Application Strategy' },
-  { id:'templates', label:'Templates & Downloads' },
-  { id:'community', label:'Mentorship & Referrals' },
-];
-
 export default function Guidance() {
+  const { t } = useTranslation();
+  const SECTIONS = [
+    { id:'resume', label:t('guidance.sections.resume') },
+    { id:'cover-letter', label:t('guidance.sections.coverLetter') },
+    { id:'interview', label:t('guidance.sections.interview') },
+    { id:'strategy', label:t('guidance.sections.strategy') },
+    { id:'templates', label:t('guidance.sections.templates') },
+    { id:'community', label:t('guidance.sections.community') },
+  ];
   useSEO({
     path: '/guidance',
     title: 'Job Search Guidance',
@@ -47,9 +48,9 @@ export default function Guidance() {
   return (
     <div>
       <section style={{ background:'linear-gradient(135deg, #062b56 0%, #0a4a8c 100%)', padding:'48px 16px', textAlign:'center' }}>
-        <h1 style={{ fontWeight:700, fontSize:'clamp(1.6rem,3vw,2.2rem)', color:'white', marginBottom:'8px' }}>Job Search Guidance</h1>
+        <h1 style={{ fontWeight:700, fontSize:'clamp(1.6rem,3vw,2.2rem)', color:'white', marginBottom:'8px' }}>{t('guidance.title')}</h1>
         <p style={{ color:'rgba(255,255,255,0.75)', maxWidth:'560px', margin:'0 auto', fontSize:'14px', lineHeight:1.6 }}>
-          Practical help with your resume, cover letter and interview prep — free, for every job seeker.
+          {t('guidance.subtitle')}
         </p>
       </section>
 
@@ -57,7 +58,7 @@ export default function Guidance() {
         {/* Field selector */}
         <div style={{ background:'#f7f9fc', border:'1px solid #e5eaf2', borderRadius:'8px', padding:'16px 18px', marginBottom:'28px' }}>
           <label style={{ display:'block', fontSize:'13px', fontWeight:600, color:'#333', marginBottom:'6px' }}>
-            Pick your field for a tailored tip
+            {t('guidance.pickField')}
           </label>
           <select value={field} onChange={e => setField(e.target.value)}
             style={{ width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'9px 12px', fontSize:'13.5px', outline:'none', boxSizing:'border-box', maxWidth:'420px' }}>
