@@ -15,6 +15,7 @@ const Project        = require('./Project');
 const Reference      = require('./Reference');
 const JobReport      = require('./JobReport');
 const CompanyFollow  = require('./CompanyFollow');
+const SavedSearch    = require('./SavedSearch');
 
 // Associations
 User.hasMany(Job,         { foreignKey: 'recruiterId', as: 'postedJobs' });
@@ -63,7 +64,10 @@ JobReport.belongsTo(User,   { foreignKey: 'reporterId', as: 'reporter' });
 User.hasMany(CompanyFollow, { foreignKey: 'userId', as: 'companyFollows' });
 CompanyFollow.belongsTo(User, { foreignKey: 'userId' });
 
+User.hasMany(SavedSearch,  { foreignKey: 'userId', as: 'savedSearches' });
+SavedSearch.belongsTo(User, { foreignKey: 'userId' });
+
 module.exports = {
   sequelize, User, Job, Application, NewsPost, Event, Album, AlbumImage, SiteSetting,
-  WorkExperience, Education, Certification, SavedJob, Project, Reference, JobReport, CompanyFollow,
+  WorkExperience, Education, Certification, SavedJob, Project, Reference, JobReport, CompanyFollow, SavedSearch,
 };

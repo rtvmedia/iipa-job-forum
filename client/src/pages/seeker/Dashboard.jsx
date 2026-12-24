@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSavedJobs } from '../../context/SavedJobsContext';
+import { WORK_AUTH_OPTIONS } from '../../constants/jobFields';
 
 const BLUE = '#0a66c2';
+const workAuthLabel = (v) => WORK_AUTH_OPTIONS.find(o => o.value === v)?.label || v;
 
 const STATUS_STYLES = {
   applied:     { bg:'#e8f1fb', color:'#0a66c2' },
@@ -23,12 +25,14 @@ export default function SeekerDashboard() {
   const [loading, setLoading] = useState(true);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [followedCompanies, setFollowedCompanies] = useState([]);
+  const [savedSearches, setSavedSearches] = useState([]);
 
   useEffect(() => {
     api.get('/auth/profile').then(r => setProfile(r.data)).catch(() => {});
     api.get('/applications/my').then(r => setApplications(r.data)).catch(()=>{}).finally(() => setLoading(false));
     api.get('/jobs').then(r => setMatches(r.data)).catch(() => {});
     api.get('/company-follows/mine').then(r => setFollowedCompanies(r.data)).catch(() => {});
+    api.get('/saved-searches/mine').then(r => setSavedSearches(r.data)).catch(() => {});
   }, []);
 
   const unfollowCompany = async (company) => {
@@ -36,6 +40,33 @@ export default function SeekerDashboard() {
       await api.post('/company-follows/toggle', { company });
       setFollowedCompanies(f => f.filter(c => c.company !== company));
     } catch { /* ignore */ }
+  };
+
+  const removeSavedSearch = async (id) => {
+    try {
+      await api.delete(`/saved-searches/${id}`);
+      setSavedSearches(s => s.filter(x => x.id !== id));
+    } catch { /* ignore */ }
+  };
+
+  const savedSearchSummary = (s) => {
+    const parts = [];
+    if (s.search) parts.push(`"${s.search}"`);
+    if (s.category) parts.push(s.category);
+    if (s.type) parts.push(s.type);
+    if (s.location) parts.push(s.location);
+    if (s.workAuthStatus) parts.push(workAuthLabel(s.workAuthStatus));
+    return parts.join(' · ') || 'All jobs';
+  };
+
+  const savedSearchLink = (s) => {
+    const p = new URLSearchParams();
+    if (s.search) p.set('search', s.search);
+    if (s.category) p.set('category', s.category);
+    if (s.type) p.set('type', s.type);
+    if (s.location) p.set('location', s.location);
+    if (s.workAuthStatus) p.set('workAuthStatus', s.workAuthStatus);
+    return `/jobs?${p.toString()}`;
   };
 
   const handleAvatarUpload = async (file) => {
@@ -255,6 +286,33 @@ export default function SeekerDashboard() {
                     </div>
                     <button onClick={() => unfollowCompany(c.company)} style={{ background:'#fff', color:'#d97706', border:'1px solid #d97706', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', cursor:'pointer', flexShrink:0 }}>
                       Unfollow
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Saved Searches */}
+          <div style={{ background:'#fff', borderRadius:'8px', border:'1px solid #e0e0e0', marginTop:'20px' }}>
+            <div style={{ padding:'16px 20px', borderBottom:'1px solid #e8e8e8' }}>
+              <h2 style={{ fontWeight:700, color:'#1a1a1a', fontSize:'16px' }}>Saved Searches</h2>
+            </div>
+            {!savedSearches.length ? (
+              <div style={{ textAlign:'center', padding:'32px 16px' }}>
+                <p style={{ color:'#666', fontSize:'14px' }}>You haven't saved any searches yet. Set filters on the Jobs page and click "Save this Search" to get emailed when a matching job is posted.</p>
+              </div>
+            ) : (
+              <div>
+                {savedSearches.map((s, i) => (
+                  <div key={s.id} style={{ padding:'14px 20px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', borderBottom: i < savedSearches.length-1 ? '1px solid #f0f0f0' : 'none' }}>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <Link to={savedSearchLink(s)} style={{ fontWeight:600, color:BLUE, fontSize:'14px', display:'block', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                        {savedSearchSummary(s)}
+                      </Link>
+                    </div>
+                    <button onClick={() => removeSavedSearch(s.id)} style={{ background:'#fff', color:'#d97706', border:'1px solid #d97706', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', cursor:'pointer', flexShrink:0 }}>
+                      Remove
                     </button>
                   </div>
                 ))}

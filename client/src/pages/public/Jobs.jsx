@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import JobCard from '../../components/JobCard';
 import useSEO from '../../hooks/useSEO';
+import { useAuth } from '../../context/AuthContext';
 import { CATEGORIES } from '../../constants/categories';
 import { WORK_AUTH_OPTIONS } from '../../constants/jobFields';
 
@@ -10,10 +11,14 @@ const TYPES = ['full-time','part-time','contract','remote','internship'];
 const BLUE  = '#0a66c2';
 
 export default function Jobs() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [jobs, setJobs]         = useState([]);
   const [loading, setLoading]   = useState(true);
   const [showFilters, setShowFilters] = useState(false);
+  const [savingSearch, setSavingSearch] = useState(false);
+  const [searchSaved, setSearchSaved]   = useState(false);
 
   const search   = searchParams.get('search')   || '';
   const category = searchParams.get('category') || '';
@@ -54,6 +59,16 @@ export default function Jobs() {
     const p = Object.fromEntries(searchParams);
     if (val) p[key] = val; else delete p[key];
     setSearchParams(p);
+  };
+
+  const hasFilters = !!(search || category || type || location || workAuthStatus);
+  const saveSearch = async () => {
+    if (!user) return navigate('/login');
+    setSavingSearch(true); setSearchSaved(false);
+    try {
+      await api.post('/saved-searches', { search, category, type, location, workAuthStatus });
+      setSearchSaved(true);
+    } catch { /* ignore */ } finally { setSavingSearch(false); }
   };
 
   const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'8px 10px', fontSize:'13px', outline:'none', boxSizing:'border-box' };
@@ -105,11 +120,19 @@ export default function Jobs() {
 
   return (
     <div style={{ maxWidth:'1320px', margin:'0 auto', padding:'24px 16px' }}>
-      <div style={{ marginBottom:'20px' }}>
-        <h1 style={{ fontWeight:700, color:'#1a1a1a', fontSize:'22px' }}>
-          {view === 'location' ? 'Jobs by Location' : view === 'companies' ? 'Jobs by Companies' : view === 'salaries' ? 'Jobs by Salary' : 'Find Your Next Role'}
-        </h1>
-        <p style={{ color:'#666', fontSize:'13px', marginTop:'4px' }}>{jobs.length} jobs found</p>
+      <div style={{ marginBottom:'20px', display:'flex', flexWrap:'wrap', justifyContent:'space-between', alignItems:'flex-end', gap:'12px' }}>
+        <div>
+          <h1 style={{ fontWeight:700, color:'#1a1a1a', fontSize:'22px' }}>
+            {view === 'location' ? 'Jobs by Location' : view === 'companies' ? 'Jobs by Companies' : view === 'salaries' ? 'Jobs by Salary' : 'Find Your Next Role'}
+          </h1>
+          <p style={{ color:'#666', fontSize:'13px', marginTop:'4px' }}>{jobs.length} jobs found</p>
+        </div>
+        {hasFilters && (
+          <button onClick={saveSearch} disabled={savingSearch}
+            style={{ background: searchSaved ? '#e8f5e9' : '#fff', color: searchSaved ? '#057642' : BLUE, border:`1px solid ${searchSaved ? '#057642' : BLUE}`, fontSize:'12.5px', fontWeight:600, padding:'7px 16px', borderRadius:'16px', cursor: savingSearch ? 'not-allowed' : 'pointer' }}>
+            {searchSaved ? '✓ Search Saved' : savingSearch ? 'Saving…' : '🔔 Save this Search'}
+          </button>
+        )}
       </div>
 
       {/* Mobile filter toggle */}

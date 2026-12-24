@@ -1,4 +1,4 @@
-const { Job, User, Application, CompanyFollow } = require('../models');
+const { Job, User, Application, CompanyFollow, SavedSearch } = require('../models');
 const { Op } = require('sequelize');
 const { isMailConfigured, sendMail, escapeHtml } = require('../utils/mailer');
 
@@ -23,6 +23,39 @@ const notifyCompanyFollowers = async (job) => {
     }
   } catch {
     // Non-fatal — don't let a notification failure affect job creation.
+  }
+};
+
+// A saved search matches a job when every filter the seeker set agrees with the job.
+// An unset filter (null/empty) matches anything.
+const savedSearchMatches = (s, job) => {
+  if (s.search && !job.title?.toLowerCase().includes(s.search.toLowerCase())) return false;
+  if (s.category && s.category !== job.category) return false;
+  if (s.type && s.type !== job.type) return false;
+  if (s.location && !job.location?.toLowerCase().includes(s.location.toLowerCase())) return false;
+  if (s.workAuthStatus && s.workAuthStatus !== job.workAuthStatus) return false;
+  return true;
+};
+
+// Email every seeker whose saved search matches this new job. Best-effort, same as
+// notifyCompanyFollowers above.
+const notifyMatchingSavedSearches = async (job) => {
+  if (!isMailConfigured()) return;
+  try {
+    const searches = await SavedSearch.findAll({ include: [{ model: User, attributes: ['fullName', 'email'] }] });
+    for (const s of searches) {
+      if (!savedSearchMatches(s, job)) continue;
+      const user = s.User;
+      if (!user?.email) continue;
+      await sendMail({
+        to: user.email,
+        subject: `New job matching your saved search: ${job.title}`,
+        text: `Hello ${user.fullName},\n\nA new job matches one of your saved searches on IIPA Jobs: ${job.title} at ${job.company}.\n\nView it at ${process.env.APP_URL || 'https://iipajobs.co.in'}/jobs/${job.id}\n\nIIPA Jobs`,
+        html: `<p>Hello ${escapeHtml(user.fullName)},</p><p>A new job matches one of your saved searches on IIPA Jobs: <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong>.</p><p><a href="${process.env.APP_URL || 'https://iipajobs.co.in'}/jobs/${job.id}">View the job</a></p>`,
+      }).catch(() => {});
+    }
+  } catch {
+    // Non-fatal.
   }
 };
 
@@ -136,6 +169,7 @@ const createJob = async (req, res) => {
       workAuthStatus, nationalityOpen, requiredAccreditation, contractRegistered,
     });
     notifyCompanyFollowers(job).catch(() => {});
+    notifyMatchingSavedSearches(job).catch(() => {});
     res.status(201).json(job);
   } catch (err) {
     res.status(500).json({ message: err.message });
