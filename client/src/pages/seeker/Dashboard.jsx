@@ -30,7 +30,8 @@ export default function SeekerDashboard() {
   useEffect(() => {
     api.get('/auth/profile').then(r => setProfile(r.data)).catch(() => {});
     api.get('/applications/my').then(r => setApplications(r.data)).catch(()=>{}).finally(() => setLoading(false));
-    api.get('/jobs').then(r => setMatches(r.data)).catch(() => {});
+    // limit=200: plenty of recent jobs to score for matches without fetching every job on the platform.
+    api.get('/jobs', { params: { limit: 200 } }).then(r => setMatches(r.data.jobs)).catch(() => {});
     api.get('/company-follows/mine').then(r => setFollowedCompanies(r.data)).catch(() => {});
     api.get('/saved-searches/mine').then(r => setSavedSearches(r.data)).catch(() => {});
   }, []);

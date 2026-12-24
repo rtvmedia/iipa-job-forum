@@ -28,6 +28,13 @@ const Job = sequelize.define('Job', {
   nationalityOpen:      { type: DataTypes.ENUM('yes', 'no', 'check_with_employer') },
   requiredAccreditation:{ type: DataTypes.STRING(300) },
   contractRegistered:   { type: DataTypes.BOOLEAN, defaultValue: false },
-}, { tableName: 'jobs', timestamps: true });
+}, {
+  tableName: 'jobs',
+  timestamps: true,
+  indexes: [
+    { fields: ['recruiterId'] },                                 // a recruiter's own job list/count, looked up constantly
+    { fields: ['isActive', 'approvalStatus', 'deadline'] },      // matches the public job-listing WHERE clause in jobController.getAllJobs
+  ],
+});
 
 module.exports = Job;

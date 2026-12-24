@@ -86,12 +86,17 @@ const applyToJob = async (req, res) => {
   }
 };
 
+// A hard safety cap — naturally bounded in practice (one person's own applications, or
+// one job's applicant list), but still worth guarding against an unbounded query.
+const MAX_APPLICATIONS_RESULT = 1000;
+
 const getSeekerApplications = async (req, res) => {
   try {
     const applications = await Application.findAll({
       where: { seekerId: req.user.id },
       include: [{ model: Job, as: 'job', attributes: ['title', 'company', 'location', 'type'] }],
       order: [['createdAt', 'DESC']],
+      limit: MAX_APPLICATIONS_RESULT,
     });
     res.json(applications);
   } catch (err) {
@@ -108,6 +113,7 @@ const getJobApplicants = async (req, res) => {
       where: { jobId: req.params.jobId },
       include: [{ model: User, as: 'seeker', attributes: ['fullName', 'email', 'phone', 'headline', 'location', 'resumeUrl', 'currentJobTitle', 'yearsOfExperience', 'skills'] }],
       order: [['createdAt', 'DESC']],
+      limit: MAX_APPLICATIONS_RESULT,
     });
     res.json(applications);
   } catch (err) {

@@ -104,9 +104,19 @@ const getRecruiterResponseRate = async (recruiterId) => {
   return Math.round((responded / total) * 100);
 };
 
+// Default page size for the plain job list; callers that need a larger working set for
+// client-side grouping/scoring (location/company views, the seeker dashboard's match
+// scoring) can ask for more, up to this hard cap — never truly unbounded.
+const DEFAULT_PAGE_SIZE = 30;
+const MAX_PAGE_SIZE = 200;
+
 const getAllJobs = async (req, res) => {
   try {
     const { search, category, type, location, workAuthStatus, nationalityOpen } = req.query;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, parseInt(req.query.limit, 10) || DEFAULT_PAGE_SIZE));
+    const offset = (page - 1) * limit;
+
     const today = new Date().toISOString().slice(0, 10);
     // Auto-expiry: hide a job past its deadline immediately, even before the hourly sweep
     // (utils/expireJobs.js) has had a chance to flip isActive to false.
@@ -121,17 +131,19 @@ const getAllJobs = async (req, res) => {
     if (workAuthStatus)  where.workAuthStatus  = workAuthStatus;
     if (nationalityOpen) where.nationalityOpen = nationalityOpen;
 
-    const jobs = await Job.findAll({
+    const { rows, count } = await Job.findAndCountAll({
       where,
       include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location', 'companyVerified'] }],
       order: [['createdAt', 'DESC']],
+      limit, offset,
+      distinct: true, // the recruiter include is a to-one join, but findAndCountAll needs this to count correctly with any include
     });
 
     const seekerSkills = await getSeekerSkills(req);
-    const result = seekerSkills
-      ? jobs.map(job => ({ ...job.toJSON(), matchScore: computeMatchScore(seekerSkills, job) }))
-      : jobs;
-    res.json(result);
+    const jobs = seekerSkills
+      ? rows.map(job => ({ ...job.toJSON(), matchScore: computeMatchScore(seekerSkills, job) }))
+      : rows;
+    res.json({ jobs, total: count, page, pageSize: limit, totalPages: Math.ceil(count / limit) });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

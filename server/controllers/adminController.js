@@ -3,9 +3,18 @@ const { User, Job, Application, Album, AlbumImage, Event, SiteSetting } = requir
 const { containsPayToApplyLanguage } = require('./jobController');
 
 // ---------- Users ----------
+// A hard safety cap rather than full UI pagination — this is an admin-only, trusted-actor
+// view whose data grows with registered accounts (not public traffic), so the main risk
+// is an unbounded query against a future much-larger user base, not an abuse vector today.
+const MAX_USERS_RESULT = 1000;
+
 const getUsers = async (req, res) => {
   try {
-    const users = await User.findAll({ attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'avatarUrl', 'twoFactorSecret'] }, order: [['createdAt', 'DESC']] });
+    const users = await User.findAll({
+      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'avatarUrl', 'twoFactorSecret'] },
+      order: [['createdAt', 'DESC']],
+      limit: MAX_USERS_RESULT,
+    });
     res.json(users);
   } catch (err) { res.status(500).json({ message: err.message }); }
 };

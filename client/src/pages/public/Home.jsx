@@ -97,13 +97,16 @@ export default function Home() {
   const [location, setLocation] = useState('');
   const [jobs, setJobs]         = useState([]);
   const [allJobs, setAllJobs]   = useState([]);
+  const [jobsTotal, setJobsTotal] = useState(0);
   const [news, setNews]         = useState([]);
   const [events, setEvents]     = useState([]);
   const navigate = useNavigate();
   const { hash } = useLocation();
 
   useEffect(() => {
-    api.get('/jobs').then(r => { setAllJobs(r.data); setJobs(r.data.slice(0,6)); }).catch(()=>{});
+    // limit=200: enough for the category/company breakdown below without fetching every job;
+    // jobsTotal (from the server's accurate count) is used for the headline "active jobs" stat.
+    api.get('/jobs', { params: { limit: 200 } }).then(r => { setAllJobs(r.data.jobs); setJobs(r.data.jobs.slice(0,6)); setJobsTotal(r.data.total); }).catch(()=>{});
     api.get('/news').then(r => setNews(r.data.slice(0,3))).catch(()=>{});
     api.get('/events').then(r => setEvents(r.data)).catch(()=>{});
   }, []);
@@ -118,7 +121,7 @@ export default function Home() {
     navigate(`/jobs?${params.toString()}`);
   };
 
-  const activeJobs = allJobs.length;
+  const activeJobs = jobsTotal;
   const companies  = new Set(allJobs.map(j => j.company)).size;
   const categoryCounts = CATEGORIES.map(c => ({
     ...c,

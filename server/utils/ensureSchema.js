@@ -28,18 +28,18 @@ async function ensureSchema(sequelize) {
   if (added.length) console.log('Schema: added columns ->', added.join(', '));
   else console.log('Schema: up to date.');
 
-  await ensureUniqueIndexes(sequelize, qi);
+  await ensureIndexes(sequelize, qi);
   return added;
 }
 
-// Adds any unique index a model defines but the live table lacks. Only ever adds — never
-// drops or alters an existing index, and never touches row data. sequelize.sync() does not
-// add indexes to tables that already exist, so this is the same kind of self-migration as
-// the column-adding loop above. If duplicate rows already exist (e.g. applications created
-// before this constraint existed), the database will reject the index and this logs the
-// failure rather than silently deleting anything — that cleanup is a deliberate, one-off
-// admin/DB action, not something this startup routine should do unattended.
-async function ensureUniqueIndexes(sequelize, qi) {
+// Adds any index (unique or plain/performance) a model defines but the live table lacks.
+// Only ever adds — never drops or alters an existing index, and never touches row data.
+// sequelize.sync() does not add indexes to tables that already exist, so this is the same
+// kind of self-migration as the column-adding loop above. If a unique index can't be added
+// because duplicate rows already exist, the database rejects it and this logs the failure
+// rather than silently deleting anything — that cleanup is a deliberate, one-off admin/DB
+// action, not something this startup routine should do unattended.
+async function ensureIndexes(sequelize, qi) {
   for (const model of Object.values(sequelize.models)) {
     const table = model.getTableName();
     const modelIndexes = model.options.indexes || [];
@@ -49,7 +49,7 @@ async function ensureUniqueIndexes(sequelize, qi) {
     try { existingIndexes = await qi.showIndex(table); } catch { continue; }
 
     for (const idx of modelIndexes) {
-      if (!idx.unique || !idx.fields?.length) continue;
+      if (!idx.fields?.length) continue;
       const covered = existingIndexes.some(i => {
         const cols = existingIndexes.filter(x => x.name === i.name).map(x => x.attribute || x.field);
         return cols.length === idx.fields.length && idx.fields.every(f => cols.includes(f));
@@ -57,10 +57,10 @@ async function ensureUniqueIndexes(sequelize, qi) {
       if (covered) continue;
 
       try {
-        await qi.addIndex(table, idx.fields, { unique: true });
-        console.log(`Schema: added unique index on ${table}(${idx.fields.join(', ')})`);
+        await qi.addIndex(table, idx.fields, { unique: !!idx.unique });
+        console.log(`Schema: added ${idx.unique ? 'unique ' : ''}index on ${table}(${idx.fields.join(', ')})`);
       } catch (err) {
-        console.error(`Schema: could not add unique index on ${table}(${idx.fields.join(', ')}) — likely duplicate rows already exist and need manual cleanup:`, err.message);
+        console.error(`Schema: could not add index on ${table}(${idx.fields.join(', ')}):`, err.message);
       }
     }
   }

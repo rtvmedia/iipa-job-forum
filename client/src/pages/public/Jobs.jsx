@@ -16,6 +16,10 @@ export default function Jobs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [jobs, setJobs]         = useState([]);
   const [loading, setLoading]   = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage]         = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [jobsTotal, setJobsTotal]   = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [savingSearch, setSavingSearch] = useState(false);
   const [searchSaved, setSearchSaved]   = useState(false);
@@ -35,14 +39,38 @@ export default function Jobs() {
 
   useEffect(() => {
     setLoading(true);
+    setPage(1);
     const params = {};
     if (search)   params.search   = search;
     if (category) params.category = category;
     if (type)     params.type     = type;
     if (location) params.location = location;
     if (workAuthStatus) params.workAuthStatus = workAuthStatus;
-    api.get('/jobs', { params }).then(r => setJobs(r.data)).catch(()=>{}).finally(() => setLoading(false));
-  }, [search, category, type, location, workAuthStatus]);
+    // The location/company/salary grouped views need a bigger working set to group
+    // client-side — bounded at the server's max page size rather than truly unbounded.
+    // The default (ungrouped) view paginates for real, 30 at a time, via "Load more".
+    params.limit = view ? 200 : 30;
+    params.page = 1;
+    api.get('/jobs', { params })
+      .then(r => { setJobs(r.data.jobs); setTotalPages(r.data.totalPages); setJobsTotal(r.data.total); })
+      .catch(()=>{})
+      .finally(() => setLoading(false));
+  }, [search, category, type, location, workAuthStatus, view]);
+
+  const loadMore = () => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    const params = { page: nextPage, limit: 30 };
+    if (search)   params.search   = search;
+    if (category) params.category = category;
+    if (type)     params.type     = type;
+    if (location) params.location = location;
+    if (workAuthStatus) params.workAuthStatus = workAuthStatus;
+    api.get('/jobs', { params })
+      .then(r => { setJobs(j => [...j, ...r.data.jobs]); setPage(nextPage); })
+      .catch(()=>{})
+      .finally(() => setLoadingMore(false));
+  };
 
   const groupBy = (key) => {
     const groups = {};
@@ -125,7 +153,7 @@ export default function Jobs() {
           <h1 style={{ fontWeight:700, color:'#1a1a1a', fontSize:'22px' }}>
             {view === 'location' ? 'Jobs by Location' : view === 'companies' ? 'Jobs by Companies' : view === 'salaries' ? 'Jobs by Salary' : 'Find Your Next Role'}
           </h1>
-          <p style={{ color:'#666', fontSize:'13px', marginTop:'4px' }}>{jobs.length} jobs found</p>
+          <p style={{ color:'#666', fontSize:'13px', marginTop:'4px' }}>{jobsTotal} jobs found</p>
         </div>
         {hasFilters && (
           <button onClick={saveSearch} disabled={savingSearch}
@@ -183,9 +211,19 @@ export default function Jobs() {
               {sortedBySalary.map(job => <JobCard key={job.id} job={job} />)}
             </div>
           ) : (
-            <div style={{ display:'grid', gap:'10px' }}>
-              {jobs.map(job => <JobCard key={job.id} job={job} />)}
-            </div>
+            <>
+              <div style={{ display:'grid', gap:'10px' }}>
+                {jobs.map(job => <JobCard key={job.id} job={job} />)}
+              </div>
+              {page < totalPages && (
+                <div style={{ textAlign:'center', marginTop:'20px' }}>
+                  <button onClick={loadMore} disabled={loadingMore}
+                    style={{ background:'#fff', color:BLUE, border:`1px solid ${BLUE}`, fontSize:'13px', fontWeight:600, padding:'9px 24px', borderRadius:'20px', cursor: loadingMore ? 'not-allowed' : 'pointer' }}>
+                    {loadingMore ? 'Loading…' : 'Load more jobs'}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>

@@ -12,10 +12,16 @@ const Application = sequelize.define('Application', {
 }, {
   tableName: 'applications',
   timestamps: true,
-  // Backs the duplicate-application check in applicationController.applyToJob — without
-  // this at the DB level, two near-simultaneous submits can both pass the check-then-create
-  // race and create duplicate applications.
-  indexes: [{ unique: true, fields: ['jobId', 'seekerId'] }],
+  indexes: [
+    // Backs the duplicate-application check in applicationController.applyToJob — without
+    // this at the DB level, two near-simultaneous submits can both pass the check-then-create
+    // race and create duplicate applications. Also serves jobId-only lookups (e.g. a
+    // recruiter's applicant list) as its leftmost column.
+    { unique: true, fields: ['jobId', 'seekerId'] },
+    // A seeker's own application list (getSeekerApplications) filters on seekerId alone,
+    // which the composite index above can't serve efficiently since seekerId isn't leftmost.
+    { fields: ['seekerId'] },
+  ],
 });
 
 module.exports = Application;
