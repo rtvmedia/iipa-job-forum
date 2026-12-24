@@ -40,6 +40,10 @@ export default function PostJob() {
           <p style={{ color:'rgba(255,255,255,0.7)', fontSize:'13px', marginTop:'4px' }}>Fill in the details to publish your vacancy</p>
         </div>
 
+        <div style={{ margin:'20px 24px 0', background:'#fff7ea', border:'1px solid #f3dcae', borderRadius:'6px', padding:'10px 14px', fontSize:'12.5px', color:'#7a5a12' }}>
+          <strong>IIPA Jobs never charges candidates</strong>, and employers may not either — no registration fee, deposit, visa fee or "processing" charge of any kind. Postings with payment language or no real company name are rejected automatically.
+        </div>
+
         <form onSubmit={handleSubmit} style={{ padding:'24px', display:'flex', flexDirection:'column', gap:'16px' }}>
           <div>
             <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Job Title *</label>

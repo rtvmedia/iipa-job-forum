@@ -1,6 +1,29 @@
 const { Job, User, Application } = require('../models');
 const { Op } = require('sequelize');
 
+// Anti-abuse: no anonymous postings, no pay-to-apply language, and a daily cap per
+// recruiter account so one unverified account can't flood the board with bulk postings.
+// True commercial-registration verification is a separate, not-yet-built feature — this
+// only covers what's enforceable today.
+const DAILY_POST_LIMIT = 5;
+const PAY_TO_APPLY_PATTERNS = [
+  /registration fee/i, /processing fee/i, /visa fee/i, /training fee/i,
+  /deposit required/i, /pay (to|before) (apply|join|start|interview)/i,
+  /refundable amount/i, /security deposit/i, /send money/i, /advance payment/i,
+];
+
+// A match preceded closely by a negation ("never", "no", "does not", "free of") is an honest
+// no-fee disclosure, not a scam — don't flag those.
+const NEGATION_BEFORE = /\b(never|no|not|without|free of|does not|doesn't|won't|will not)\s+(\w+\s+){0,3}$/i;
+
+const containsPayToApplyLanguage = (...fields) =>
+  PAY_TO_APPLY_PATTERNS.some(re => fields.some(f => {
+    if (!f) return false;
+    const m = re.exec(f);
+    if (!m) return false;
+    return !NEGATION_BEFORE.test(f.slice(0, m.index));
+  }));
+
 const getAllJobs = async (req, res) => {
   try {
     const { search, category, type, location } = req.query;
@@ -36,9 +59,27 @@ const getJobById = async (req, res) => {
 const createJob = async (req, res) => {
   try {
     const { title, company, location, type, category, description, requirements, salaryMin, salaryMax, deadline } = req.body;
+
+    // No anonymous postings: a real job title and company name are mandatory.
+    if (!title?.trim() || !company?.trim())
+      return res.status(400).json({ message: 'Job title and company name are required. IIPA Jobs does not accept anonymous job postings.' });
+
+    // No pay-to-apply language, anywhere in the posting.
+    if (containsPayToApplyLanguage(title, company, description, requirements))
+      return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates, and employers may not either — please remove any fee, deposit or payment language and try again.' });
+
+    // Daily posting cap per recruiter account, to slow bulk/spam posting from a single
+    // account. Admins are already vetted and are exempt.
+    if (req.user.role !== 'admin') {
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const postedToday = await Job.count({ where: { recruiterId: req.user.id, createdAt: { [Op.gte]: since } } });
+      if (postedToday >= DAILY_POST_LIMIT)
+        return res.status(429).json({ message: `You've reached the limit of ${DAILY_POST_LIMIT} job posts per day for this account. Please try again tomorrow, or contact support if you need to post more.` });
+    }
+
     const job = await Job.create({
       recruiterId: req.user.id,
-      title, company, location, type, category,
+      title: title.trim(), company: company.trim(), location, type, category,
       description, requirements, salaryMin, salaryMax, deadline,
     });
     res.status(201).json(job);
@@ -51,6 +92,13 @@ const updateJob = async (req, res) => {
   try {
     const job = await Job.findOne({ where: { id: req.params.id, recruiterId: req.user.id } });
     if (!job) return res.status(404).json({ message: 'Job not found or not yours' });
+
+    const { title, company, description, requirements } = req.body;
+    if ((title !== undefined && !title?.trim()) || (company !== undefined && !company?.trim()))
+      return res.status(400).json({ message: 'Job title and company name are required. IIPA Jobs does not accept anonymous job postings.' });
+    if (containsPayToApplyLanguage(title, company, description, requirements))
+      return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates, and employers may not either — please remove any fee, deposit or payment language and try again.' });
+
     await job.update(req.body);
     res.json(job);
   } catch (err) {
@@ -82,4 +130,4 @@ const getRecruiterJobs = async (req, res) => {
   }
 };
 
-module.exports = { getAllJobs, getJobById, createJob, updateJob, deleteJob, getRecruiterJobs };
+module.exports = { getAllJobs, getJobById, createJob, updateJob, deleteJob, getRecruiterJobs, containsPayToApplyLanguage };

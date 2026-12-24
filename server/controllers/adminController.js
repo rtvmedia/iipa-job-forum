@@ -1,5 +1,6 @@
 const { Op, fn, col, literal } = require('sequelize');
 const { User, Job, Application, Album, AlbumImage, Event, SiteSetting } = require('../models');
+const { containsPayToApplyLanguage } = require('./jobController');
 
 // ---------- Users ----------
 const getUsers = async (req, res) => {
@@ -295,9 +296,13 @@ const getAllJobsAdmin = async (req, res) => {
 const createJobAdmin = async (req, res) => {
   try {
     const { title, company, location, type, category, description, requirements, salaryMin, salaryMax, deadline } = req.body;
+    if (!title?.trim() || !company?.trim())
+      return res.status(400).json({ message: 'Job title and company name are required. IIPA Jobs does not accept anonymous job postings.' });
+    if (containsPayToApplyLanguage(title, company, description, requirements))
+      return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates — please remove any fee, deposit or payment language and try again.' });
     const job = await Job.create({
       recruiterId: req.user.id,
-      title, company, location, type: type || 'full-time', category,
+      title: title.trim(), company: company.trim(), location, type: type || 'full-time', category,
       description, requirements, salaryMin, salaryMax, deadline,
       approvalStatus: 'approved', isActive: true,
     });
@@ -309,6 +314,11 @@ const updateJobAdmin = async (req, res) => {
   try {
     const job = await Job.findByPk(req.params.id);
     if (!job) return res.status(404).json({ message: 'Job not found' });
+    const { title, company, description, requirements } = req.body;
+    if ((title !== undefined && !title?.trim()) || (company !== undefined && !company?.trim()))
+      return res.status(400).json({ message: 'Job title and company name are required. IIPA Jobs does not accept anonymous job postings.' });
+    if (containsPayToApplyLanguage(title, company, description, requirements))
+      return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates — please remove any fee, deposit or payment language and try again.' });
     await job.update(req.body);
     res.json(job);
   } catch (err) { res.status(500).json({ message: err.message }); }

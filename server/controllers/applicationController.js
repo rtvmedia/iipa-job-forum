@@ -1,4 +1,45 @@
 const { Application, Job, User } = require('../models');
+const { isMailConfigured, sendMail, escapeHtml } = require('../utils/mailer');
+
+const STATUS_EMAIL = {
+  shortlisted: {
+    subject: (job) => `Your CV has been shortlisted — ${job.title} at ${job.company}`,
+    text: (name, job) => `Hello ${name},\n\nGood news — your application for ${job.title} at ${job.company} has been shortlisted. The employer will be in touch about next steps.\n\nYou can track this application any time from your IIPA Jobs dashboard.\n\nIIPA Jobs`,
+    html: (name, job) => `<p>Hello ${escapeHtml(name)},</p><p>Good news — your application for <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong> has been <strong>shortlisted</strong>. The employer will be in touch about next steps.</p><p>You can track this application any time from your IIPA Jobs dashboard.</p>`,
+  },
+  interview: {
+    subject: (job) => `Interview stage — ${job.title} at ${job.company}`,
+    text: (name, job) => `Hello ${name},\n\nYour application for ${job.title} at ${job.company} has moved to the interview stage. The employer will contact you with details.\n\nGood luck! Once your interview is done, come back and log a quick note on your dashboard so our community question bank can help the next job hunter.\n\nIIPA Jobs`,
+    html: (name, job) => `<p>Hello ${escapeHtml(name)},</p><p>Your application for <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong> has moved to the <strong>interview</strong> stage. The employer will contact you with details.</p><p>Good luck! Once your interview is done, come back and log a quick note on your dashboard so our community question bank can help the next job hunter.</p>`,
+  },
+  hired: {
+    subject: (job) => `Congratulations — ${job.title} at ${job.company}`,
+    text: (name, job) => `Hello ${name},\n\nCongratulations — you have been selected for ${job.title} at ${job.company}!\n\nBefore you accept, please review the employer, the written offer and the full package carefully.\n\nIIPA Jobs`,
+    html: (name, job) => `<p>Hello ${escapeHtml(name)},</p><p>Congratulations — you have been selected for <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong>!</p><p>Before you accept, please review the employer, the written offer and the full package carefully.</p>`,
+  },
+  rejected: {
+    subject: (job) => `Update on your application — ${job.title} at ${job.company}`,
+    text: (name, job) => `Hello ${name},\n\nThank you for applying for ${job.title} at ${job.company}. The employer has decided not to move forward with your application this time.\n\nMost applications don't lead to an offer — this isn't a verdict on your worth. Keep going, and check your dashboard for other roles that match your profile.\n\nIIPA Jobs`,
+    html: (name, job) => `<p>Hello ${escapeHtml(name)},</p><p>Thank you for applying for <strong>${escapeHtml(job.title)}</strong> at <strong>${escapeHtml(job.company)}</strong>. The employer has decided not to move forward with your application this time.</p><p>Most applications don't lead to an offer — this isn't a verdict on your worth. Keep going, and check your dashboard for other roles that match your profile.</p>`,
+  },
+};
+
+const notifyStatusChange = async (app, job) => {
+  const template = STATUS_EMAIL[app.status];
+  if (!template || !isMailConfigured()) return;
+  const seeker = await User.findByPk(app.seekerId, { attributes: ['fullName', 'email'] });
+  if (!seeker?.email) return;
+  try {
+    await sendMail({
+      to: seeker.email,
+      subject: template.subject(job),
+      text: template.text(seeker.fullName, job),
+      html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#222"><h2 style="color:#1a237e;margin-bottom:4px">IIPA Jobs</h2>${template.html(seeker.fullName, job)}<hr style="border:none;border-top:1px solid #eee"><p style="font-size:12px;color:#888">IIPA Jobs</p></div>`,
+    });
+  } catch (err) {
+    console.error('Status-change email failed:', err.message);
+  }
+};
 
 const applyToJob = async (req, res) => {
   try {
@@ -53,7 +94,9 @@ const updateApplicationStatus = async (req, res) => {
     if (!app || app.job.recruiterId !== req.user.id)
       return res.status(403).json({ message: 'Access denied' });
 
+    const statusChanged = status && status !== app.status;
     await app.update({ status, notes });
+    if (statusChanged) notifyStatusChange(app, app.job).catch(() => {});
     res.json(app);
   } catch (err) {
     res.status(500).json({ message: err.message });

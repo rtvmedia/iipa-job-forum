@@ -1,10 +1,13 @@
 const { Job, Application, User } = require('../models');
+const { containsPayToApplyLanguage } = require('./jobController');
 
 const submitJob = async (req, res) => {
   try {
     const { title, company, location, type, category, description, requirements, salaryMin, salaryMax, deadline } = req.body;
-    if (!title || !company || !description)
+    if (!title?.trim() || !company?.trim() || !description)
       return res.status(400).json({ message: 'Title, company, and description are required' });
+    if (containsPayToApplyLanguage(title, company, description, requirements))
+      return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates — please remove any fee, deposit or payment language and resubmit.' });
 
     const job = await Job.create({
       recruiterId: req.user.id,

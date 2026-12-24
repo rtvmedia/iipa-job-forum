@@ -90,6 +90,9 @@ export default function JobDetail() {
           )}
 
           <div style={{ borderTop:'1px solid #e8e8e8', paddingTop:'20px' }}>
+            <p style={{ fontSize:'12px', color:'#888', marginBottom:'14px' }}>
+              🛡️ IIPA Jobs never charges candidates. Never pay for a visa, job, medical test, training or interview.
+            </p>
             {user?.role === 'seeker' && (
               applied ? (
                 <div style={{ background:'#e8f5e9', border:'1px solid #c8e6c9', borderRadius:'6px', padding:'14px 16px', color:'#2e7d32', fontSize:'14px' }}>
