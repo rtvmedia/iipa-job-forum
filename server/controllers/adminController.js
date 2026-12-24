@@ -5,7 +5,7 @@ const { containsPayToApplyLanguage } = require('./jobController');
 // ---------- Users ----------
 const getUsers = async (req, res) => {
   try {
-    const users = await User.findAll({ attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'avatarUrl'] }, order: [['createdAt', 'DESC']] });
+    const users = await User.findAll({ attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'avatarUrl', 'twoFactorSecret'] }, order: [['createdAt', 'DESC']] });
     res.json(users);
   } catch (err) { res.status(500).json({ message: err.message }); }
 };
@@ -16,7 +16,7 @@ const updateUser = async (req, res) => {
     const user = await User.findByPk(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
     await user.update({ fullName, email, role, isActive, approvalStatus, nationality });
-    const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] } });
+    const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     res.json(clean);
   } catch (err) { res.status(500).json({ message: err.message }); }
 };
@@ -39,7 +39,7 @@ const assignRole = async (req, res) => {
     const user = await User.findByPk(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
     await user.update({ role, approvalStatus: 'approved', isActive: true });
-    const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] } });
+    const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     res.json(clean);
   } catch (err) { res.status(500).json({ message: err.message }); }
 };
@@ -47,7 +47,7 @@ const assignRole = async (req, res) => {
 // ---------- Approvals (pending users + coordinator-submitted jobs) ----------
 const getApprovals = async (req, res) => {
   try {
-    const pendingUsers = await User.findAll({ where: { approvalStatus: 'pending' }, attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] } });
+    const pendingUsers = await User.findAll({ where: { approvalStatus: 'pending' }, attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     const pendingJobs  = await Job.findAll({
       where: { approvalStatus: 'pending' },
       include: [{ model: User, as: 'coordinator', attributes: ['fullName', 'email'] }],
@@ -120,7 +120,7 @@ const deleteJobApproval = async (req, res) => {
 // ---------- Coordinators ----------
 const getCoordinators = async (req, res) => {
   try {
-    const coordinators = await User.findAll({ where: { role: 'coordinator' }, attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] } });
+    const coordinators = await User.findAll({ where: { role: 'coordinator' }, attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     const results = await Promise.all(coordinators.map(async (c) => {
       const submissions = await Job.count({ where: { coordinatorId: c.id } });
       const approved    = await Job.count({ where: { coordinatorId: c.id, approvalStatus: 'approved' } });

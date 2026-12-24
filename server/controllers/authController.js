@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
 const { User } = require('../models');
+const { checkToken } = require('./twoFactorController');
 const { isValidLinkedIn, normalizeLinkedIn, REFERRAL_SOURCES } = require('../utils/validators');
 const { isMailConfigured, newVerifyToken, hashToken, sendVerificationEmail, VERIFY_TTL_MS } = require('../utils/mailer');
 
@@ -67,8 +68,34 @@ const login = async (req, res) => {
     if (needsVerification(user))
       return res.status(403).json({ code: 'EMAIL_NOT_VERIFIED', message: 'Please verify your email address before signing in. We sent you a verification link when you registered.' });
 
+    if (user.twoFactorEnabled) {
+      const tempToken = jwt.sign({ id: user.id, twoFactor: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
+      return res.json({ requiresTwoFactor: true, tempToken });
+    }
+
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+const verifyTwoFactorLogin = async (req, res) => {
+  try {
+    const { tempToken, token } = req.body;
+    let payload;
+    try { payload = jwt.verify(tempToken, process.env.JWT_SECRET); }
+    catch { return res.status(401).json({ message: 'Your sign-in session expired. Please sign in again.' }); }
+    if (!payload.twoFactor) return res.status(400).json({ message: 'Invalid request.' });
+
+    const user = await User.findByPk(payload.id);
+    if (!user || !user.twoFactorEnabled)
+      return res.status(400).json({ message: 'Two-factor authentication is not enabled for this account.' });
+    if (!(await checkToken(token, user.twoFactorSecret)))
+      return res.status(401).json({ message: 'Invalid authentication code. Please try again.' });
+
+    const realToken = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    res.json({ token: realToken, user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -77,7 +104,7 @@ const login = async (req, res) => {
 const getProfile = async (req, res) => {
   try {
     const user = await User.findByPk(req.user.id, {
-      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] }
+      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] }
     });
     res.json(user);
   } catch (err) {
@@ -109,7 +136,7 @@ const updateProfile = async (req, res) => {
     if (updates.referralSource !== undefined && updates.referralSource !== 'IIPA Member') updates.iipaMemberId = null;
 
     await User.update(updates, { where: { id: req.user.id } });
-    const updated = await User.findByPk(req.user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires'] } });
+    const updated = await User.findByPk(req.user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -161,4 +188,4 @@ const resendVerification = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getProfile, updateProfile, uploadResume, verifyEmail, resendVerification };
+module.exports = { register, login, verifyTwoFactorLogin, getProfile, updateProfile, uploadResume, verifyEmail, resendVerification };

@@ -44,6 +44,10 @@ const User = sequelize.define('User', {
   emailVerified:       { type: DataTypes.BOOLEAN, defaultValue: false },
   emailVerifyToken:    { type: DataTypes.STRING(64) },   // SHA-256 of the emailed token
   emailVerifyExpires:  { type: DataTypes.DATE },
+
+  // Two-factor auth (TOTP, e.g. Google Authenticator) — available to recruiters and admins.
+  twoFactorSecret:   { type: DataTypes.STRING(64) },     // base32 secret; set once enrolled
+  twoFactorEnabled:  { type: DataTypes.BOOLEAN, defaultValue: false },
 }, { tableName: 'users', timestamps: true });
 
 module.exports = User;

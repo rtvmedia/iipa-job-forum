@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const BLUE = '#0a66c2';
 
@@ -108,6 +109,8 @@ export default function RecruiterDashboard() {
           </div>
         )}
       </div>
+
+      <TwoFactorSettings />
     </div>
   );
 }

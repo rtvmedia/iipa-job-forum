@@ -7,22 +7,35 @@ const BLUE = '#0a66c2';
 const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'10px 12px', fontSize:'14px', outline:'none', boxSizing:'border-box' };
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, verifyTwoFactorLogin } = useAuth();
   const navigate  = useNavigate();
   const [form, setForm]       = useState({ email:'', password:'' });
   const [error, setError]     = useState('');
   const [loading, setLoading] = useState(false);
   const [unverified, setUnverified] = useState(false);
   const [resendMsg, setResendMsg] = useState('');
+  const [tempToken, setTempToken] = useState(null);
+  const [twoFaCode, setTwoFaCode] = useState('');
 
   const handleSubmit = async e => {
     e.preventDefault(); setLoading(true); setError(''); setUnverified(false); setResendMsg('');
     try {
-      const user = await login(form.email, form.password);
-      navigate(user.role==='recruiter' ? '/recruiter/dashboard' : '/seeker/dashboard');
+      const result = await login(form.email, form.password);
+      if (result?.requiresTwoFactor) { setTempToken(result.tempToken); return; }
+      navigate(result.role==='recruiter' ? '/recruiter/dashboard' : '/seeker/dashboard');
     } catch (err) {
       setUnverified(err.response?.data?.code === 'EMAIL_NOT_VERIFIED');
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+    } finally { setLoading(false); }
+  };
+
+  const handleTwoFaSubmit = async e => {
+    e.preventDefault(); setLoading(true); setError('');
+    try {
+      const user = await verifyTwoFactorLogin(tempToken, twoFaCode);
+      navigate(user.role==='recruiter' ? '/recruiter/dashboard' : '/seeker/dashboard');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid code. Please try again.');
     } finally { setLoading(false); }
   };
 
@@ -45,6 +58,28 @@ export default function Login() {
         </div>
 
         <div style={{ background:'#fff', borderRadius:'8px', boxShadow:'0 0 0 1px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06)', padding:'24px' }}>
+          {tempToken ? (
+            <form onSubmit={handleTwoFaSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
+              <p style={{ fontSize:'13px', color:'#555' }}>Enter the 6-digit code from your authenticator app.</p>
+              <div>
+                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Authentication Code</label>
+                <input type="text" inputMode="numeric" maxLength={6} autoFocus required value={twoFaCode}
+                  onChange={e => setTwoFaCode(e.target.value.replace(/\D/g,''))}
+                  style={{ ...inp, letterSpacing:'0.3em', fontSize:'18px', textAlign:'center' }}
+                  onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
+                  placeholder="000000" />
+              </div>
+              {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
+              <button type="submit" disabled={loading || twoFaCode.length !== 6}
+                style={{ background:BLUE, color:'#fff', fontWeight:700, fontSize:'15px', padding:'12px', borderRadius:'24px', border:'none', opacity:(loading || twoFaCode.length !== 6)?0.65:1, cursor:(loading || twoFaCode.length !== 6)?'not-allowed':'pointer', marginTop:'4px' }}>
+                {loading ? 'Verifying…' : 'Verify & Sign in'}
+              </button>
+              <button type="button" onClick={() => { setTempToken(null); setTwoFaCode(''); setError(''); }}
+                style={{ background:'none', border:'none', color:'#666', fontSize:'13px', cursor:'pointer', padding:0 }}>
+                ← Back to sign in
+              </button>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
             <div>
               <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Email</label>
@@ -70,11 +105,14 @@ export default function Login() {
               {loading ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
+          )}
 
-          <div style={{ textAlign:'center', marginTop:'18px', paddingTop:'18px', borderTop:'1px solid #e0e0e0' }}>
-            <span style={{ fontSize:'13px', color:'#666' }}>New to IIPA Jobs? </span>
-            <Link to="/register" style={{ color:BLUE, fontWeight:600, fontSize:'13px' }}>Join now</Link>
-          </div>
+          {!tempToken && (
+            <div style={{ textAlign:'center', marginTop:'18px', paddingTop:'18px', borderTop:'1px solid #e0e0e0' }}>
+              <span style={{ fontSize:'13px', color:'#666' }}>New to IIPA Jobs? </span>
+              <Link to="/register" style={{ color:BLUE, fontWeight:600, fontSize:'13px' }}>Join now</Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

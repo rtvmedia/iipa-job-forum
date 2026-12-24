@@ -9,6 +9,15 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
+    if (data.requiresTwoFactor) return data; // caller must prompt for the authenticator code
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
+  };
+
+  const verifyTwoFactorLogin = async (tempToken, token) => {
+    const { data } = await api.post('/auth/2fa/login-verify', { tempToken, token });
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
@@ -31,7 +40,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, verifyTwoFactorLogin, register, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

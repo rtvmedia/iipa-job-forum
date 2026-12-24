@@ -45,6 +45,7 @@ app.use('/api/contact',      require('./routes/contact'));
 app.use('/api/job-reports',  require('./routes/jobReports'));
 app.use('/api/company-follows', require('./routes/companyFollows'));
 app.use('/api/saved-searches', require('./routes/savedSearches'));
+app.use('/api/2fa', require('./routes/twoFactor'));
 
 app.use('/', require('./routes/sitemap'));
 

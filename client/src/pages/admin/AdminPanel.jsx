@@ -4,6 +4,7 @@ import api from '../../api/axios';
 import { exportToExcel } from '../../utils/exportCsv';
 import AdminEvents from './AdminEvents';
 import { REPORT_REASON_LABELS } from '../../constants/jobFields';
+import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const INDIGO = '#4338ca';
 const GOLD   = '#d97706';
@@ -21,6 +22,7 @@ const TABS = [
   { key:'events',       label:'Events',       icon:'📅' },
   { key:'albums',       label:'Albums',       icon:'🖼️' },
   { key:'branding',     label:'Logo & Branding', icon:'🎨' },
+  { key:'security',     label:'Security',     icon:'🔐' },
 ];
 
 const JOB_TYPES = ['full-time','part-time','contract','internship','remote'];
@@ -734,6 +736,13 @@ export default function AdminPanel() {
                 </div>
               </div>
               <p style={{ color:'#888', fontSize:'12.5px', marginTop:'14px' }}>Only Admin users can change branding. Changes apply immediately across the site.</p>
+            </>
+          )}
+
+          {tab === 'security' && (
+            <>
+              <h2 style={{ fontWeight:700, fontSize:'17px', color:'#1a1a1a', marginBottom:'14px' }}>Security</h2>
+              <TwoFactorSettings />
             </>
           )}
         </main>
