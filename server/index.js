@@ -77,7 +77,10 @@ if (isProd) {
   const SITE_URL = process.env.APP_URL || 'https://iipajobs.co.in';
   const indexHtmlPath = path.join(clientDist, 'index.html');
 
-  app.use(express.static(clientDist));
+  // index:false — otherwise express.static auto-serves the raw index.html for "/" (and any
+  // other directory-style request) itself, before it ever reaches the catch-all route below,
+  // so the homepage never got its Organization/WebSite JSON-LD injected.
+  app.use(express.static(clientDist, { index: false }));
 
   // Job detail pages get server-rewritten <title>/meta/JSON-LD before the static shell
   // is sent, so crawlers that don't run JS (and ones that do, without a render delay)
