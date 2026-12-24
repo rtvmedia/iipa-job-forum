@@ -38,6 +38,39 @@ const buildJobPostingJsonLd = (job, siteUrl) => {
   return ld;
 };
 
+// Site-wide identity schema — distinct from the per-page JobPosting/Breadcrumb schema below,
+// this just tells search engines what the site itself is, so it belongs on every page.
+const buildOrganizationJsonLd = (siteUrl) => ({
+  '@context': 'https://schema.org/',
+  '@type': 'Organization',
+  name: 'IIPA Jobs',
+  url: siteUrl,
+  logo: `${siteUrl}/icons/icon-512.png`,
+});
+
+const buildWebSiteJsonLd = (siteUrl) => ({
+  '@context': 'https://schema.org/',
+  '@type': 'WebSite',
+  name: 'IIPA Jobs',
+  url: siteUrl,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteUrl}/jobs?search={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+});
+
+const buildBreadcrumbJsonLd = (items) => ({
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.name,
+    item: item.url,
+  })),
+});
+
 const injectHead = (html, { title, description, url, jsonLd }) => {
   let out = html;
   if (title) {
@@ -55,10 +88,11 @@ const injectHead = (html, { title, description, url, jsonLd }) => {
     out = out.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${escapeHtml(url)}$2`);
   }
   if (jsonLd) {
-    const script = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n`;
+    const blocks = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+    const script = blocks.map(ld => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`).join('\n') + '\n';
     out = out.replace('<!--SSR_HEAD-->', script);
   }
   return out;
 };
 
-module.exports = { buildJobPostingJsonLd, injectHead };
+module.exports = { buildJobPostingJsonLd, buildOrganizationJsonLd, buildWebSiteJsonLd, buildBreadcrumbJsonLd, injectHead };

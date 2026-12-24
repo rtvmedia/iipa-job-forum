@@ -6,11 +6,22 @@ const fs      = require('fs');
 const { sequelize, Job } = require('./models');
 const ensureSchema = require('./utils/ensureSchema');
 const { startJobExpiryScheduler } = require('./utils/expireJobs');
-const { buildJobPostingJsonLd, injectHead } = require('./utils/ssrMeta');
+const { buildJobPostingJsonLd, buildOrganizationJsonLd, buildWebSiteJsonLd, buildBreadcrumbJsonLd, injectHead } = require('./utils/ssrMeta');
 
 const app        = express();
 const isProd     = process.env.NODE_ENV === 'production';
 const clientDist = path.join(__dirname, '../client/dist');
+
+// Without these, an unhandled promise rejection or a stray sync throw outside an Express
+// request handler (e.g. in the job-expiry scheduler's interval callback) crashes the whole
+// process silently under Hostinger's process manager. Log loudly and keep serving requests
+// rather than taking the site down over one bad background task.
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+});
 
 console.log('ENV CHECK:', {
   NODE_ENV: process.env.NODE_ENV,
@@ -80,7 +91,15 @@ if (isProd) {
         title: `${job.title} at ${job.company} | IIPA Jobs`,
         description: `${job.title} at ${job.company}${job.location ? ` — ${job.location}` : ''}. Apply on IIPA Jobs.`,
         url: `${SITE_URL}/jobs/${job.id}`,
-        jsonLd: buildJobPostingJsonLd(job, SITE_URL),
+        jsonLd: [
+          buildOrganizationJsonLd(SITE_URL),
+          buildJobPostingJsonLd(job, SITE_URL),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', url: SITE_URL },
+            { name: 'Jobs', url: `${SITE_URL}/jobs` },
+            { name: job.title, url: `${SITE_URL}/jobs/${job.id}` },
+          ]),
+        ],
       });
       res.send(html);
     } catch {
@@ -88,8 +107,14 @@ if (isProd) {
     }
   });
 
+  // Every other page gets the same site-wide Organization/WebSite schema — this is just
+  // "what is this site", not per-page content, so it belongs everywhere, not only on job pages.
   app.get('/{*splat}', (req, res) => {
-    res.sendFile(indexHtmlPath);
+    const template = fs.readFileSync(indexHtmlPath, 'utf8');
+    const html = injectHead(template, {
+      jsonLd: [buildOrganizationJsonLd(SITE_URL), buildWebSiteJsonLd(SITE_URL)],
+    });
+    res.send(html);
   });
 }
 
