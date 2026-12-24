@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { CATEGORIES } from '../../constants/categories';
+import { CURRENCIES, WORK_AUTH_OPTIONS, NATIONALITY_OPEN_OPTIONS } from '../../constants/jobFields';
 
 const BLUE = '#0a66c2';
 const TYPES = ['full-time','part-time','contract','remote','internship'];
@@ -9,7 +10,11 @@ const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding
 
 export default function PostJob() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ title:'', company:'', location:'', type:'full-time', category:CATEGORIES[0], description:'', requirements:'', salaryMin:'', salaryMax:'', deadline:'' });
+  const [form, setForm] = useState({
+    title:'', company:'', location:'', type:'full-time', category:CATEGORIES[0], description:'', requirements:'',
+    currency:'INR', salaryMin:'', salaryMax:'', housingAllowance:'', transportAllowance:'', otherAllowance:'', deadline:'',
+    workAuthStatus:'', nationalityOpen:'', requiredAccreditation:'', contractRegistered:false,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError]   = useState('');
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -17,7 +22,13 @@ export default function PostJob() {
   const handleSubmit = async e => {
     e.preventDefault(); setSaving(true); setError('');
     try {
-      await api.post('/jobs', { ...form, salaryMin: form.salaryMin ? Number(form.salaryMin) : null, salaryMax: form.salaryMax ? Number(form.salaryMax) : null });
+      const num = v => v !== '' && v !== null && v !== undefined ? Number(v) : null;
+      await api.post('/jobs', {
+        ...form,
+        salaryMin: num(form.salaryMin), salaryMax: num(form.salaryMax),
+        housingAllowance: num(form.housingAllowance), transportAllowance: num(form.transportAllowance), otherAllowance: num(form.otherAllowance),
+        workAuthStatus: form.workAuthStatus || null, nationalityOpen: form.nationalityOpen || null,
+      });
       navigate('/recruiter/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to post job');
@@ -93,14 +104,20 @@ export default function PostJob() {
               placeholder="Skills, experience, qualifications required…" />
           </div>
 
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'12px' }}>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr 1fr', gap:'12px' }}>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Min Salary (₹)</label>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Currency</label>
+              <select value={form.currency} onChange={e=>set('currency',e.target.value)} style={inp}>
+                {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Min Salary ({form.currency})</label>
               <input type="number" value={form.salaryMin} onChange={e=>set('salaryMin',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="80000" />
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Max Salary (₹)</label>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Max Salary ({form.currency})</label>
               <input type="number" value={form.salaryMax} onChange={e=>set('salaryMax',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="150000" />
             </div>
@@ -109,6 +126,59 @@ export default function PostJob() {
               <input type="date" value={form.deadline} onChange={e=>set('deadline',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} />
             </div>
+          </div>
+
+          <div>
+            <label style={{ display:'block', fontSize:'12px', fontWeight:600, color:'#555', marginBottom:'8px', textTransform:'uppercase', letterSpacing:'0.04em' }}>
+              Allowances (optional, {form.currency})
+            </label>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'12px' }}>
+              <div>
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Housing</label>
+                <input type="number" value={form.housingAllowance} onChange={e=>set('housingAllowance',e.target.value)}
+                  style={inp} onFocus={focus} onBlur={blur} />
+              </div>
+              <div>
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Transport</label>
+                <input type="number" value={form.transportAllowance} onChange={e=>set('transportAllowance',e.target.value)}
+                  style={inp} onFocus={focus} onBlur={blur} />
+              </div>
+              <div>
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Other</label>
+                <input type="number" value={form.otherAllowance} onChange={e=>set('otherAllowance',e.target.value)}
+                  style={inp} onFocus={focus} onBlur={blur} />
+              </div>
+            </div>
+          </div>
+
+          <div style={{ borderTop:'1px solid #eee', paddingTop:'16px' }}>
+            <p style={{ fontSize:'12px', fontWeight:600, color:'#555', marginBottom:'12px', textTransform:'uppercase', letterSpacing:'0.04em' }}>
+              International Hiring Details (optional)
+            </p>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'12px' }}>
+              <div>
+                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Work Authorization Status</label>
+                <select value={form.workAuthStatus} onChange={e=>set('workAuthStatus',e.target.value)} style={inp}>
+                  {WORK_AUTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Open to candidates of any nationality?</label>
+                <select value={form.nationalityOpen} onChange={e=>set('nationalityOpen',e.target.value)} style={inp}>
+                  {NATIONALITY_OPEN_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+                <p style={{ fontSize:'11px', color:'#999', marginTop:'3px' }}>Employer-declared, not legal advice.</p>
+              </div>
+            </div>
+            <div style={{ marginBottom:'12px' }}>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Required License / Accreditation (if any)</label>
+              <input value={form.requiredAccreditation} onChange={e=>set('requiredAccreditation',e.target.value)}
+                style={inp} onFocus={focus} onBlur={blur} placeholder="e.g. Professional engineering license, healthcare registration, trade certification" />
+            </div>
+            <label style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'13px', color:'#333' }}>
+              <input type="checkbox" checked={form.contractRegistered} onChange={e=>set('contractRegistered',e.target.checked)} />
+              The employment contract will be officially registered with the relevant labor authority
+            </label>
           </div>
 
           {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}

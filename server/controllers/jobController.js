@@ -26,12 +26,14 @@ const containsPayToApplyLanguage = (...fields) =>
 
 const getAllJobs = async (req, res) => {
   try {
-    const { search, category, type, location } = req.query;
+    const { search, category, type, location, workAuthStatus, nationalityOpen } = req.query;
     const where = { isActive: true, approvalStatus: 'approved' };
     if (search)   where.title       = { [Op.like]: `%${search}%` };
     if (category) where.category    = category;
     if (type)     where.type        = type;
     if (location) where.location    = { [Op.like]: `%${location}%` };
+    if (workAuthStatus)  where.workAuthStatus  = workAuthStatus;
+    if (nationalityOpen) where.nationalityOpen = nationalityOpen;
 
     const jobs = await Job.findAll({
       where,
@@ -58,7 +60,11 @@ const getJobById = async (req, res) => {
 
 const createJob = async (req, res) => {
   try {
-    const { title, company, location, type, category, description, requirements, salaryMin, salaryMax, deadline } = req.body;
+    const {
+      title, company, location, type, category, description, requirements, salaryMin, salaryMax, deadline,
+      currency, housingAllowance, transportAllowance, otherAllowance,
+      workAuthStatus, nationalityOpen, requiredAccreditation, contractRegistered,
+    } = req.body;
 
     // No anonymous postings: a real job title and company name are mandatory.
     if (!title?.trim() || !company?.trim())
@@ -81,6 +87,8 @@ const createJob = async (req, res) => {
       recruiterId: req.user.id,
       title: title.trim(), company: company.trim(), location, type, category,
       description, requirements, salaryMin, salaryMax, deadline,
+      currency, housingAllowance, transportAllowance, otherAllowance,
+      workAuthStatus, nationalityOpen, requiredAccreditation, contractRegistered,
     });
     res.status(201).json(job);
   } catch (err) {

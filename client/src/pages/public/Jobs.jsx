@@ -4,6 +4,7 @@ import api from '../../api/axios';
 import JobCard from '../../components/JobCard';
 import useSEO from '../../hooks/useSEO';
 import { CATEGORIES } from '../../constants/categories';
+import { WORK_AUTH_OPTIONS } from '../../constants/jobFields';
 
 const TYPES = ['full-time','part-time','contract','remote','internship'];
 const BLUE  = '#0a66c2';
@@ -19,6 +20,7 @@ export default function Jobs() {
   const type     = searchParams.get('type')     || '';
   const location = searchParams.get('location') || '';
   const view     = searchParams.get('view')     || '';
+  const workAuthStatus = searchParams.get('workAuthStatus') || '';
 
   useSEO({
     path: '/jobs',
@@ -33,8 +35,9 @@ export default function Jobs() {
     if (category) params.category = category;
     if (type)     params.type     = type;
     if (location) params.location = location;
+    if (workAuthStatus) params.workAuthStatus = workAuthStatus;
     api.get('/jobs', { params }).then(r => setJobs(r.data)).catch(()=>{}).finally(() => setLoading(false));
-  }, [search, category, type, location]);
+  }, [search, category, type, location, workAuthStatus]);
 
   const groupBy = (key) => {
     const groups = {};
@@ -85,6 +88,17 @@ export default function Jobs() {
           </label>
         ))}
         {category && <button onClick={() => set('category','')} style={{ fontSize:'12px', color:BLUE, background:'none', border:'none', cursor:'pointer', padding:'4px 0' }}>Clear</button>}
+      </div>
+      <div style={{ marginTop:'16px' }}>
+        <p style={{ fontSize:'11px', fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:'8px' }}>Work Authorization</p>
+        {WORK_AUTH_OPTIONS.filter(o => o.value).map(o => (
+          <label key={o.value} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'4px 0', cursor:'pointer' }}>
+            <input type="radio" name="workAuth" checked={workAuthStatus===o.value} onChange={() => set('workAuthStatus', workAuthStatus===o.value ? '' : o.value)}
+              style={{ accentColor:BLUE }} />
+            <span style={{ fontSize:'13px', color:'#333' }}>{o.label}</span>
+          </label>
+        ))}
+        {workAuthStatus && <button onClick={() => set('workAuthStatus','')} style={{ fontSize:'12px', color:BLUE, background:'none', border:'none', cursor:'pointer', padding:'4px 0' }}>Clear</button>}
       </div>
     </div>
   );

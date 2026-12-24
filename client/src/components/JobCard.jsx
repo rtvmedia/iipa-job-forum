@@ -14,7 +14,7 @@ export default function JobCard({ job }) {
   const { user } = useAuth();
   const savedCtx = useSavedJobs();
   const salary = job.salaryMin
-    ? `₹ ${(job.salaryMin/1000).toFixed(0)}k – ${(job.salaryMax/1000).toFixed(0)}k`
+    ? `${job.currency || 'INR'} ${(job.salaryMin/1000).toFixed(0)}k – ${(job.salaryMax/1000).toFixed(0)}k`
     : 'Salary not disclosed';
   const tc = TYPE_COLORS[job.type] || { bg:'#f5f5f5', color:'#444' };
   const isSaved = savedCtx?.savedIds?.has(job.id);
@@ -49,6 +49,9 @@ export default function JobCard({ job }) {
         <span>📍 {job.location || 'India'}</span>
         <span>💼 {job.category || 'General'}</span>
         <span style={{ color:'#057642', fontWeight:500 }}>💰 {salary}</span>
+        {job.workAuthStatus === 'transfer_available' && (
+          <span style={{ background:'#e8f1fb', color:'#0a66c2', fontWeight:600, padding:'2px 8px', borderRadius:'10px' }}>🔄 Transfer Available</span>
+        )}
       </div>
 
       {job.deadline && (

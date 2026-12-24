@@ -4,6 +4,7 @@ import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSavedJobs } from '../../context/SavedJobsContext';
 import useSEO from '../../hooks/useSEO';
+import { workAuthLabel, nationalityOpenLabel } from '../../constants/jobFields';
 
 const BLUE = '#0a66c2';
 
@@ -45,8 +46,11 @@ export default function JobDetail() {
   if (!job)    return null;
 
   const isSaved = savedCtx?.savedIds?.has(job.id);
-  const salary = job.salaryMin ? `₹ ${(job.salaryMin/1000).toFixed(0)}k – ${(job.salaryMax/1000).toFixed(0)}k / month` : 'Not disclosed';
+  const currency = job.currency || 'INR';
+  const salary = job.salaryMin ? `${currency} ${(job.salaryMin/1000).toFixed(0)}k – ${(job.salaryMax/1000).toFixed(0)}k / month` : 'Not disclosed';
   const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'10px 12px', fontSize:'14px', outline:'none', boxSizing:'border-box', resize:'none' };
+  const hasAllowances = job.housingAllowance || job.transportAllowance || job.otherAllowance;
+  const hasIntlDetails = hasAllowances || job.workAuthStatus || job.nationalityOpen || job.requiredAccreditation || job.contractRegistered;
 
   return (
     <div style={{ maxWidth:'800px', margin:'0 auto', padding:'24px 16px' }}>
@@ -92,6 +96,39 @@ export default function JobDetail() {
             <section style={{ marginBottom:'24px' }}>
               <h2 style={{ fontWeight:700, fontSize:'16px', color:'#1a1a1a', marginBottom:'10px' }}>Requirements</h2>
               <p style={{ color:'#444', lineHeight:1.7, fontSize:'14px' }}>{job.requirements}</p>
+            </section>
+          )}
+
+          {hasIntlDetails && (
+            <section style={{ marginBottom:'24px', background:'#f7f9fc', border:'1px solid #e5eaf2', borderRadius:'8px', padding:'16px 18px' }}>
+              <h2 style={{ fontWeight:700, fontSize:'15px', color:'#1a1a1a', marginBottom:'10px' }}>Additional Hiring Details</h2>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:'10px 20px', fontSize:'13.5px', color:'#333' }}>
+                {hasAllowances && (
+                  <div>
+                    <strong>Allowances:</strong>{' '}
+                    {[
+                      job.housingAllowance && `Housing ${currency} ${job.housingAllowance}`,
+                      job.transportAllowance && `Transport ${currency} ${job.transportAllowance}`,
+                      job.otherAllowance && `Other ${currency} ${job.otherAllowance}`,
+                    ].filter(Boolean).join(' · ')}
+                  </div>
+                )}
+                {job.workAuthStatus && (
+                  <div><strong>Work Authorization:</strong> {workAuthLabel(job.workAuthStatus)}</div>
+                )}
+                {job.nationalityOpen && (
+                  <div>
+                    <strong>Open to all nationalities:</strong> {nationalityOpenLabel(job.nationalityOpen)}
+                    <div style={{ fontSize:'11px', color:'#999' }}>Employer-declared, not legal advice.</div>
+                  </div>
+                )}
+                {job.requiredAccreditation && (
+                  <div><strong>Required License/Accreditation:</strong> {job.requiredAccreditation}</div>
+                )}
+                {job.contractRegistered && (
+                  <div>✅ Employment contract will be officially registered with the relevant labor authority</div>
+                )}
+              </div>
             </section>
           )}
 
