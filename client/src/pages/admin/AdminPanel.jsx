@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
 import { exportToExcel } from '../../utils/exportCsv';
 import AdminEvents from './AdminEvents';
+import { REPORT_REASON_LABELS } from '../../constants/jobFields';
 
 const INDIGO = '#4338ca';
 const GOLD   = '#d97706';
@@ -16,6 +17,7 @@ const TABS = [
   { key:'approvals',    label:'Approvals',    icon:'✅' },
   { key:'coordinators', label:'Coordinators', icon:'🧭' },
   { key:'reports',      label:'Reports',      icon:'📈' },
+  { key:'safety',       label:'Safety Reports', icon:'🛡️' },
   { key:'events',       label:'Events',       icon:'📅' },
   { key:'albums',       label:'Albums',       icon:'🖼️' },
   { key:'branding',     label:'Logo & Branding', icon:'🎨' },
@@ -83,6 +85,7 @@ export default function AdminPanel() {
   const [approvals, setApprovals]       = useState({ users:[], jobs:[] });
   const [coordinators, setCoordinators] = useState([]);
   const [reports, setReports]           = useState(null);
+  const [jobReports, setJobReports]     = useState([]);
   const [albums, setAlbums]             = useState([]);
   const [events, setEvents]             = useState([]);
   const [settings, setSettings]         = useState({});
@@ -101,18 +104,19 @@ export default function AdminPanel() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [u, j, a, c, r, al, ev, s] = await Promise.all([
+      const [u, j, a, c, r, jr, al, ev, s] = await Promise.all([
         api.get('/admin/users'),
         api.get('/admin/jobs'),
         api.get('/admin/approvals'),
         api.get('/admin/coordinators'),
         api.get('/admin/reports'),
+        api.get('/admin/job-reports'),
         api.get('/admin/albums'),
         api.get('/admin/events'),
         api.get('/settings'),
       ]);
       setUsers(u.data); setJobs(j.data); setApprovals(a.data); setCoordinators(c.data);
-      setReports(r.data); setAlbums(al.data); setEvents(ev.data); setSettings(s.data);
+      setReports(r.data); setJobReports(jr.data); setAlbums(al.data); setEvents(ev.data); setSettings(s.data);
       setBrandingText({
         linkedinUrl: s.data.linkedinUrl || '',
         contactEmail: s.data.contactEmail || '',
@@ -171,6 +175,7 @@ export default function AdminPanel() {
     setJobModal(null); loadAll();
   };
   const removeJob = async (id) => { if (!confirm('Delete this job permanently?')) return; await api.delete(`/admin/jobs/${id}`); loadAll(); };
+  const setReportStatus = async (id, status) => { await api.put(`/admin/job-reports/${id}`, { status }); loadAll(); };
 
   // ---------- Albums ----------
   const saveAlbum = async (e) => {
@@ -537,6 +542,36 @@ export default function AdminPanel() {
                     <span style={{ color:'#666' }}>{r.jobsPosted} jobs · {r.applicants} applicants</span>
                   </div>
                 ))}
+              </div>
+            </>
+          )}
+
+          {tab === 'safety' && (
+            <>
+              <h2 style={{ fontWeight:700, fontSize:'17px', color:'#1a1a1a', marginBottom:'14px' }}>Safety Reports</h2>
+              <p style={{ color:'#666', fontSize:'13px', marginBottom:'14px' }}>Scam/safety reports submitted by job seekers, newest first.</p>
+              <div className="admin-card" style={{ overflow:'hidden' }}>
+                {jobReports.map((r, i) => (
+                  <div key={r.id} className="admin-table-row" style={{ display:'flex', flexWrap:'wrap', justifyContent:'space-between', alignItems:'center', gap:'10px', padding:'14px 18px', borderBottom: i < jobReports.length-1 ? '1px solid #f0f0f5' : 'none' }}>
+                    <div>
+                      <p style={{ fontWeight:600, color:'#1a1a1a', fontSize:'14px' }}>{REPORT_REASON_LABELS[r.reason] || r.reason}</p>
+                      <p style={{ color:'#777', fontSize:'12.5px' }}>
+                        {r.job ? `${r.job.title} @ ${r.job.company}` : 'General report (no specific job)'} · Reported by {r.reporter?.fullName || 'Unknown'}
+                      </p>
+                      {r.details && <p style={{ color:'#555', fontSize:'12.5px', marginTop:'4px', maxWidth:'480px' }}>"{r.details}"</p>}
+                    </div>
+                    <div style={{ display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap' }}>
+                      <span style={{
+                        background: r.status === 'pending' ? '#fff8e1' : r.status === 'reviewed' ? '#e8f5e9' : '#f0f0f0',
+                        color: r.status === 'pending' ? GOLD : r.status === 'reviewed' ? GREEN : '#777',
+                        fontSize:'11.5px', fontWeight:700, padding:'3px 12px', borderRadius:'12px', textTransform:'capitalize',
+                      }}>{r.status}</span>
+                      {r.status !== 'reviewed' && <button onClick={() => setReportStatus(r.id, 'reviewed')} style={{ background:'#fff', color:GREEN, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${GREEN}`, cursor:'pointer' }}>Mark Reviewed</button>}
+                      {r.status !== 'dismissed' && <button onClick={() => setReportStatus(r.id, 'dismissed')} style={{ background:'#fff', color:RED, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${RED}`, cursor:'pointer' }}>Dismiss</button>}
+                    </div>
+                  </div>
+                ))}
+                {jobReports.length === 0 && <p style={{ padding:'18px', color:'#888', fontSize:'13px' }}>No safety reports submitted yet.</p>}
               </div>
             </>
           )}

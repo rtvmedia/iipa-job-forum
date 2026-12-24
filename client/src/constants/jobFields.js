@@ -20,3 +20,14 @@ export const NATIONALITY_OPEN_OPTIONS = [
 const labelLookup = (options) => (value) => options.find(o => o.value === value)?.label || null;
 export const workAuthLabel       = labelLookup(WORK_AUTH_OPTIONS);
 export const nationalityOpenLabel = labelLookup(NATIONALITY_OPEN_OPTIONS);
+
+// Scam/safety report reasons — shared by the "Report this job" form, the Safety page, and
+// the admin review queue.
+export const REPORT_REASONS = [
+  { value:'payment_request',    label:'Asked for payment' },
+  { value:'fake_company',       label:'Company looks fake' },
+  { value:'misleading_listing', label:'Misleading listing' },
+  { value:'discrimination',     label:'Discriminatory requirement' },
+  { value:'other',              label:'Other' },
+];
+export const REPORT_REASON_LABELS = Object.fromEntries(REPORT_REASONS.map(r => [r.value, r.label]));

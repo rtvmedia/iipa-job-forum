@@ -4,7 +4,7 @@ import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSavedJobs } from '../../context/SavedJobsContext';
 import useSEO from '../../hooks/useSEO';
-import { workAuthLabel, nationalityOpenLabel } from '../../constants/jobFields';
+import { workAuthLabel, nationalityOpenLabel, REPORT_REASONS } from '../../constants/jobFields';
 
 const BLUE = '#0a66c2';
 
@@ -25,6 +25,12 @@ export default function JobDetail() {
   const [cover, setCover]       = useState('');
   const [showForm, setShowForm] = useState(false);
   const [error, setError]       = useState('');
+  const [showReport, setShowReport] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [reportError, setReportError] = useState('');
 
   useEffect(() => {
     api.get(`/jobs/${id}`).then(r => setJob(r.data)).catch(() => navigate('/jobs')).finally(() => setLoading(false));
@@ -40,6 +46,19 @@ export default function JobDetail() {
     } catch (err) {
       setError(err.response?.data?.message || 'Application failed');
     } finally { setApplying(false); }
+  };
+
+  const handleReport = async e => {
+    e.preventDefault();
+    if (!user) return navigate('/login');
+    if (!reportReason) { setReportError('Please choose a reason.'); return; }
+    setReportSubmitting(true); setReportError('');
+    try {
+      await api.post('/job-reports', { jobId: id, reason: reportReason, details: reportDetails });
+      setReportSubmitted(true); setShowReport(false);
+    } catch (err) {
+      setReportError(err.response?.data?.message || 'Could not submit report');
+    } finally { setReportSubmitting(false); }
   };
 
   if (loading) return <div style={{ textAlign:'center', padding:'60px', color:'#999' }}>Loading...</div>;
@@ -132,10 +151,51 @@ export default function JobDetail() {
             </section>
           )}
 
+          <section style={{ marginBottom:'24px', background:'#fff7ea', border:'1px solid #f3dcae', borderRadius:'8px', padding:'16px 18px' }}>
+            <h2 style={{ fontWeight:700, fontSize:'14px', color:'#7a5a12', marginBottom:'8px' }}>🛡️ Is this job real? Stay safe while applying</h2>
+            <ul style={{ color:'#7a5a12', fontSize:'13px', lineHeight:1.7, paddingLeft:'18px', marginBottom:'10px' }}>
+              <li>IIPA Jobs never charges candidates. Never pay for a visa, job, medical test, training or interview.</li>
+              <li>A real employer won't ask for bank details, OTPs, or payment before an offer.</li>
+              <li>Verify the company independently before sharing personal documents.</li>
+            </ul>
+            <Link to="/safety" style={{ fontSize:'12.5px', color:BLUE, fontWeight:600 }}>More safe-hiring guidance →</Link>
+            {' · '}
+            <button onClick={() => { if (!user) return navigate('/login'); setShowReport(s => !s); }}
+              style={{ background:'none', border:'none', color:'#c62828', fontWeight:600, fontSize:'12.5px', cursor:'pointer', padding:0 }}>
+              🚩 Report this job
+            </button>
+
+            {reportSubmitted && (
+              <div style={{ marginTop:'12px', background:'#e8f5e9', border:'1px solid #c8e6c9', borderRadius:'6px', padding:'10px 14px', color:'#2e7d32', fontSize:'13px' }}>
+                Thank you — our team will review this report.
+              </div>
+            )}
+
+            {showReport && (
+              <form onSubmit={handleReport} style={{ marginTop:'12px', display:'flex', flexDirection:'column', gap:'10px' }}>
+                <select value={reportReason} onChange={e => setReportReason(e.target.value)}
+                  style={{ ...inp, resize:'auto' }}>
+                  <option value="">Select a reason…</option>
+                  {REPORT_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                </select>
+                <textarea value={reportDetails} onChange={e => setReportDetails(e.target.value)} rows={3} style={inp}
+                  placeholder="Any additional details (optional)…" />
+                {reportError && <p style={{ color:'#c62828', fontSize:'13px' }}>{reportError}</p>}
+                <div style={{ display:'flex', gap:'10px' }}>
+                  <button type="submit" disabled={reportSubmitting}
+                    style={{ background:'#c62828', color:'#fff', fontWeight:600, fontSize:'13px', padding:'8px 18px', borderRadius:'16px', border:'none', cursor:reportSubmitting?'not-allowed':'pointer' }}>
+                    {reportSubmitting ? 'Submitting…' : 'Submit Report'}
+                  </button>
+                  <button type="button" onClick={() => setShowReport(false)}
+                    style={{ color:'#555', fontSize:'13px', padding:'8px 18px', borderRadius:'16px', border:'1px solid #ccc', background:'#fff', cursor:'pointer' }}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+
           <div style={{ borderTop:'1px solid #e8e8e8', paddingTop:'20px' }}>
-            <p style={{ fontSize:'12px', color:'#888', marginBottom:'14px' }}>
-              🛡️ IIPA Jobs never charges candidates. Never pay for a visa, job, medical test, training or interview.
-            </p>
             {user?.role === 'seeker' && (
               applied ? (
                 <div style={{ background:'#e8f5e9', border:'1px solid #c8e6c9', borderRadius:'6px', padding:'14px 16px', color:'#2e7d32', fontSize:'14px' }}>

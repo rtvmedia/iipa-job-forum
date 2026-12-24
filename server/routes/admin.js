@@ -3,6 +3,7 @@ const { authenticate, requireRole } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const ctrl = require('../controllers/adminController');
 const events = require('../controllers/eventController');
+const jobReports = require('../controllers/jobReportController');
 
 router.use(authenticate, requireRole('admin'));
 
@@ -22,6 +23,9 @@ router.delete('/approvals/jobs/:id',      ctrl.deleteJobApproval);
 router.get('/coordinators', ctrl.getCoordinators);
 
 router.get('/reports', ctrl.getReports);
+
+router.get('/job-reports',       jobReports.getJobReports);
+router.put('/job-reports/:id',   jobReports.updateJobReportStatus);
 
 router.get('/albums',                          ctrl.getAlbums);
 router.post('/albums',                         upload.single('cover'), ctrl.createAlbum);

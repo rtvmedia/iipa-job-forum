@@ -41,6 +41,7 @@ app.use('/api/coordinator',  require('./routes/coordinator'));
 app.use('/api/settings',     require('./routes/settings'));
 app.use('/api/seeker',       require('./routes/seeker'));
 app.use('/api/contact',      require('./routes/contact'));
+app.use('/api/job-reports',  require('./routes/jobReports'));
 
 app.use('/', require('./routes/sitemap'));
 
