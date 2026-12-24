@@ -5,6 +5,7 @@ const { checkToken } = require('./twoFactorController');
 const { isValidLinkedIn, normalizeLinkedIn, REFERRAL_SOURCES } = require('../utils/validators');
 const { isMailConfigured, newVerifyToken, hashToken, sendVerificationEmail, VERIFY_TTL_MS } = require('../utils/mailer');
 const { extractText, parseResumeFields } = require('../utils/resumeParser');
+const { matchesSignature } = require('../utils/fileSignature');
 
 // Email verification is enforced for self-registered accounts once the mailbox is configured.
 const needsVerification = (user) => isMailConfigured() && PUBLIC_ROLES.includes(user.role) && !user.emailVerified;
@@ -147,6 +148,16 @@ const updateProfile = async (req, res) => {
 const uploadResume = async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+
+    // The browser-supplied mimetype is just a claim — check the saved file's actual bytes
+    // before trusting it as a real PDF/Word document.
+    const fs = require('fs');
+    const head = fs.readFileSync(req.file.path).subarray(0, 16);
+    if (!matchesSignature(head, req.file.mimetype)) {
+      fs.unlink(req.file.path, () => {});
+      return res.status(400).json({ message: 'This file does not look like a valid PDF or Word document. Please upload a real resume file.' });
+    }
+
     const resumeUrl = `/uploads/${req.file.filename}`;
     await User.update({ resumeUrl }, { where: { id: req.user.id } });
 

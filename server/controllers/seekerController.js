@@ -154,6 +154,10 @@ const deleteReference = async (req, res) => {
 const uploadAvatar = async (req, res) => {
   if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
   const { toDataUri } = require('../middleware/upload');
+  const { matchesSignature } = require('../utils/fileSignature');
+  if (!matchesSignature(req.file.buffer, req.file.mimetype)) {
+    return res.status(400).json({ message: 'This file does not look like a valid image. Please upload a real JPG, PNG, GIF, WEBP or SVG file.' });
+  }
   const avatarUrl = toDataUri(req.file);
   await User.update({ avatarUrl }, { where: { id: req.user.id } });
   res.json({ avatarUrl });
