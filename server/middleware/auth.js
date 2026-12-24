@@ -1,11 +1,18 @@
 const jwt = require('jsonwebtoken');
 
-const authenticate = (req, res, next) => {
+// The session token lives in an httpOnly cookie (see controllers/authController.js); the
+// Authorization header is kept as a fallback for any non-browser client that can't hold cookies.
+const extractToken = (req) => {
+  if (req.cookies?.token) return req.cookies.token;
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer '))
-    return res.status(401).json({ message: 'No token provided' });
+  if (header?.startsWith('Bearer ')) return header.split(' ')[1];
+  return null;
+};
 
-  const token = header.split(' ')[1];
+const authenticate = (req, res, next) => {
+  const token = extractToken(req);
+  if (!token) return res.status(401).json({ message: 'No token provided' });
+
   try {
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
@@ -24,10 +31,10 @@ const requireRole = (role) => (req, res, next) => {
 // For public endpoints that add extra detail when a request happens to be authenticated
 // (e.g. a seeker's job-match score) — never rejects, just leaves req.user unset.
 const optionalAuthenticate = (req, res, next) => {
-  const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) return next();
+  const token = extractToken(req);
+  if (!token) return next();
   try {
-    req.user = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
   } catch {
     // Invalid/expired token on a public route — ignore and proceed unauthenticated.
   }

@@ -1,6 +1,7 @@
 require('dotenv').config({ override: false });
 const express = require('express');
 const cors    = require('cors');
+const cookieParser = require('cookie-parser');
 const path    = require('path');
 const fs      = require('fs');
 const { sequelize, Job } = require('./models');
@@ -33,8 +34,22 @@ console.log('ENV CHECK:', {
 });
 
 app.set('trust proxy', 1);
-app.use(cors({ origin: '*', credentials: false }));
+// The JWT now lives in an httpOnly cookie, which browsers only attach cross-origin when
+// the server opts in with Access-Control-Allow-Credentials — which in turn requires naming
+// specific origins (the cors package rejects "*" + credentials:true, and browsers would too).
+// In both dev (Vite's proxy) and prod (one Express app serves the API and the built client),
+// the app's own requests are same-origin anyway, so this only matters for anyone else embedding
+// or calling the API directly from a browser.
+const ALLOWED_ORIGINS = [process.env.APP_URL || 'https://iipajobs.co.in', 'https://www.iipajobs.co.in'];
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+    cb(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+}));
 app.use(express.json());
+app.use(cookieParser());
 
 let markSchemaReady;
 const schemaReady = Promise.race([

@@ -10,7 +10,6 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
     if (data.requiresTwoFactor) return data; // caller must prompt for the authenticator code
-    localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
@@ -18,7 +17,6 @@ export function AuthProvider({ children }) {
 
   const verifyTwoFactorLogin = async (tempToken, token) => {
     const { data } = await api.post('/auth/2fa/login-verify', { tempToken, token });
-    localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
@@ -27,14 +25,15 @@ export function AuthProvider({ children }) {
   const register = async (payload) => {
     const { data } = await api.post('/auth/register', payload);
     if (data.requiresVerification) return data; // not signed in until the email is verified
-    localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    // Best-effort — the session cookie is httpOnly, so only the server can clear it.
+    // Clear local state regardless; a failed request here shouldn't trap the user signed in.
+    api.post('/auth/logout').catch(() => {});
     localStorage.removeItem('user');
     setUser(null);
   };

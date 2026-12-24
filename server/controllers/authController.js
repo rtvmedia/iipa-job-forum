@@ -18,6 +18,21 @@ const issueVerification = async (user) => {
 
 const PUBLIC_ROLES = ['seeker', 'recruiter'];
 
+// httpOnly keeps the token out of reach of any injected/XSS'd JS; secure requires HTTPS in
+// production (dev runs over plain http://localhost, so this is conditional); sameSite:'lax'
+// is enough since the client and API are always same-site here, and is friendlier than
+// 'strict' for a link opened in a new tab right after signing in.
+const COOKIE_OPTS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 60 * 60 * 1000, // matches the JWT's own 7d expiresIn
+};
+
+const setAuthCookie = (res, token) => res.cookie('token', token, COOKIE_OPTS);
+const clearAuthCookie = (res) => res.clearCookie('token', { ...COOKIE_OPTS, maxAge: undefined });
+
 const register = async (req, res) => {
   try {
     const { fullName, email, password, role, phone, location, linkedinProfile, referralSource, iipaReferredBy, iipaMemberId } = req.body;
@@ -53,7 +68,8 @@ const register = async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ token, user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    setAuthCookie(res, token);
+    res.status(201).json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -76,10 +92,16 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    setAuthCookie(res, token);
+    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+const logout = (req, res) => {
+  clearAuthCookie(res);
+  res.json({ message: 'Logged out' });
 };
 
 const verifyTwoFactorLogin = async (req, res) => {
@@ -97,7 +119,8 @@ const verifyTwoFactorLogin = async (req, res) => {
       return res.status(401).json({ message: 'Invalid authentication code. Please try again.' });
 
     const realToken = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token: realToken, user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+    setAuthCookie(res, realToken);
+    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -211,4 +234,4 @@ const resendVerification = async (req, res) => {
   }
 };
 
-module.exports = { register, login, verifyTwoFactorLogin, getProfile, updateProfile, uploadResume, verifyEmail, resendVerification };
+module.exports = { register, login, logout, verifyTwoFactorLogin, getProfile, updateProfile, uploadResume, verifyEmail, resendVerification };
