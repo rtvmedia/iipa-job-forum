@@ -41,6 +41,27 @@ const notifyStatusChange = async (app, job) => {
   }
 };
 
+// Best-effort — a mail failure should never block the application from being submitted.
+const notifyRecruiterNewApplication = async (application, job) => {
+  if (!isMailConfigured()) return;
+  try {
+    const [recruiter, seeker] = await Promise.all([
+      User.findByPk(job.recruiterId, { attributes: ['fullName', 'email'] }),
+      User.findByPk(application.seekerId, { attributes: ['fullName', 'headline'] }),
+    ]);
+    if (!recruiter?.email || !seeker) return;
+    const dashboardUrl = `${process.env.APP_URL || 'https://iipajobs.co.in'}/recruiter/dashboard`;
+    await sendMail({
+      to: recruiter.email,
+      subject: `New application — ${job.title}`,
+      text: `Hello ${recruiter.fullName},\n\n${seeker.fullName}${seeker.headline ? ` (${seeker.headline})` : ''} just applied to your job posting "${job.title}".\n\nReview the application from your IIPA Jobs dashboard: ${dashboardUrl}\n\nIIPA Jobs`,
+      html: `<p>Hello ${escapeHtml(recruiter.fullName)},</p><p><strong>${escapeHtml(seeker.fullName)}</strong>${seeker.headline ? ` (${escapeHtml(seeker.headline)})` : ''} just applied to your job posting <strong>"${escapeHtml(job.title)}"</strong>.</p><p><a href="${dashboardUrl}">Review the application on your IIPA Jobs dashboard</a></p>`,
+    });
+  } catch (err) {
+    console.error('New-application email failed:', err.message);
+  }
+};
+
 const applyToJob = async (req, res) => {
   try {
     const { jobId, coverLetter } = req.body;
@@ -53,6 +74,7 @@ const applyToJob = async (req, res) => {
     const application = await Application.create({
       jobId, seekerId: req.user.id, coverLetter, status: 'applied',
     });
+    notifyRecruiterNewApplication(application, job).catch(() => {});
     res.status(201).json(application);
   } catch (err) {
     // Two near-simultaneous submits can both pass the findOne check above before either
