@@ -1,5 +1,30 @@
-const { Job, User, Application } = require('../models');
+const { Job, User, Application, CompanyFollow } = require('../models');
 const { Op } = require('sequelize');
+const { isMailConfigured, sendMail, escapeHtml } = require('../utils/mailer');
+
+// Tell anyone following a company when it posts a new job. Best-effort — a mail failure
+// should never block the job from being created.
+const notifyCompanyFollowers = async (job) => {
+  if (!isMailConfigured()) return;
+  try {
+    const follows = await CompanyFollow.findAll({
+      where: { company: job.company },
+      include: [{ model: User, attributes: ['fullName', 'email'] }],
+    });
+    for (const follow of follows) {
+      const user = follow.User;
+      if (!user?.email) continue;
+      await sendMail({
+        to: user.email,
+        subject: `New job at ${job.company}: ${job.title}`,
+        text: `Hello ${user.fullName},\n\n${job.company}, a company you follow on IIPA Jobs, just posted a new job: ${job.title}.\n\nView it at ${process.env.APP_URL || 'https://iipajobs.co.in'}/jobs/${job.id}\n\nIIPA Jobs`,
+        html: `<p>Hello ${escapeHtml(user.fullName)},</p><p><strong>${escapeHtml(job.company)}</strong>, a company you follow on IIPA Jobs, just posted a new job: <strong>${escapeHtml(job.title)}</strong>.</p><p><a href="${process.env.APP_URL || 'https://iipajobs.co.in'}/jobs/${job.id}">View the job</a></p>`,
+      }).catch(() => {});
+    }
+  } catch {
+    // Non-fatal — don't let a notification failure affect job creation.
+  }
+};
 
 // Anti-abuse: no anonymous postings, no pay-to-apply language, and a daily cap per
 // recruiter account so one unverified account can't flood the board with bulk postings.
@@ -96,6 +121,7 @@ const createJob = async (req, res) => {
       currency, housingAllowance, transportAllowance, otherAllowance,
       workAuthStatus, nationalityOpen, requiredAccreditation, contractRegistered,
     });
+    notifyCompanyFollowers(job).catch(() => {});
     res.status(201).json(job);
   } catch (err) {
     res.status(500).json({ message: err.message });

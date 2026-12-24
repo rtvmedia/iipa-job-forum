@@ -31,10 +31,27 @@ export default function JobDetail() {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportSubmitted, setReportSubmitted] = useState(false);
   const [reportError, setReportError] = useState('');
+  const [following, setFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
 
   useEffect(() => {
     api.get(`/jobs/${id}`).then(r => setJob(r.data)).catch(() => navigate('/jobs')).finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!user || !job?.company) return;
+    api.get('/company-follows/status', { params: { company: job.company } })
+      .then(r => setFollowing(r.data.following)).catch(() => {});
+  }, [user, job?.company]);
+
+  const toggleFollow = async () => {
+    if (!user) return navigate('/login');
+    setFollowBusy(true);
+    try {
+      const r = await api.post('/company-follows/toggle', { company: job.company });
+      setFollowing(r.data.following);
+    } catch { /* ignore */ } finally { setFollowBusy(false); }
+  };
 
   const handleApply = async e => {
     e.preventDefault();
@@ -87,7 +104,18 @@ export default function JobDetail() {
                   <span style={{ background:'#fce7f3', color:'#9d174d', fontSize:'11px', fontWeight:700, padding:'3px 10px', borderRadius:'10px' }}>🆕 New</span>
                 )}
               </h1>
-              <p style={{ color:'rgba(255,255,255,0.75)', fontSize:'15px' }}>{job.company}</p>
+              <div style={{ display:'flex', alignItems:'center', gap:'10px', flexWrap:'wrap' }}>
+                <p style={{ color:'rgba(255,255,255,0.75)', fontSize:'15px' }}>{job.company}</p>
+                <button onClick={toggleFollow} disabled={followBusy}
+                  style={{
+                    background: following ? '#FF9933' : 'rgba(255,255,255,0.15)',
+                    color: following ? '#1a237e' : '#fff',
+                    border:'none', borderRadius:'12px', fontSize:'11.5px', fontWeight:700, padding:'4px 12px',
+                    cursor: followBusy ? 'not-allowed' : 'pointer', opacity: followBusy ? 0.6 : 1,
+                  }}>
+                  {following ? '✓ Following' : '+ Follow this company'}
+                </button>
+              </div>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:'10px', flexShrink:0 }}>
               {user?.role === 'seeker' && (

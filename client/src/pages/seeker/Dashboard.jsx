@@ -22,12 +22,21 @@ export default function SeekerDashboard() {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [followedCompanies, setFollowedCompanies] = useState([]);
 
   useEffect(() => {
     api.get('/auth/profile').then(r => setProfile(r.data)).catch(() => {});
     api.get('/applications/my').then(r => setApplications(r.data)).catch(()=>{}).finally(() => setLoading(false));
     api.get('/jobs').then(r => setMatches(r.data)).catch(() => {});
+    api.get('/company-follows/mine').then(r => setFollowedCompanies(r.data)).catch(() => {});
   }, []);
+
+  const unfollowCompany = async (company) => {
+    try {
+      await api.post('/company-follows/toggle', { company });
+      setFollowedCompanies(f => f.filter(c => c.company !== company));
+    } catch { /* ignore */ }
+  };
 
   const handleAvatarUpload = async (file) => {
     if (!file) return;
@@ -218,6 +227,34 @@ export default function SeekerDashboard() {
                     </div>
                     <button onClick={() => savedCtx.toggleSave(job.id)} style={{ background:'#fff', color:'#d97706', border:'1px solid #d97706', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', cursor:'pointer', flexShrink:0 }}>
                       Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Companies I Follow */}
+          <div style={{ background:'#fff', borderRadius:'8px', border:'1px solid #e0e0e0', marginTop:'20px' }}>
+            <div style={{ padding:'16px 20px', borderBottom:'1px solid #e8e8e8' }}>
+              <h2 style={{ fontWeight:700, color:'#1a1a1a', fontSize:'16px' }}>Companies I Follow</h2>
+            </div>
+            {!followedCompanies.length ? (
+              <div style={{ textAlign:'center', padding:'32px 16px' }}>
+                <p style={{ color:'#666', fontSize:'14px' }}>You're not following any companies yet. Follow a company from any job's page to get notified of new postings.</p>
+              </div>
+            ) : (
+              <div>
+                {followedCompanies.map((c, i) => (
+                  <div key={c.id} style={{ padding:'14px 20px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'12px', borderBottom: i < followedCompanies.length-1 ? '1px solid #f0f0f0' : 'none' }}>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <Link to={`/jobs?search=${encodeURIComponent(c.company)}`} style={{ fontWeight:600, color:BLUE, fontSize:'14px', display:'block', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                        {c.company}
+                      </Link>
+                      <p style={{ color:'#555', fontSize:'13px', marginTop:'2px' }}>{c.openJobs} open job{c.openJobs === 1 ? '' : 's'}</p>
+                    </div>
+                    <button onClick={() => unfollowCompany(c.company)} style={{ background:'#fff', color:'#d97706', border:'1px solid #d97706', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', cursor:'pointer', flexShrink:0 }}>
+                      Unfollow
                     </button>
                   </div>
                 ))}
