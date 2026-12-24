@@ -115,6 +115,12 @@ export default function JobDetail() {
                   }}>
                   {following ? '✓ Following' : '+ Follow this company'}
                 </button>
+                {job.responseRate !== null && job.responseRate !== undefined && (
+                  <span title="Share of applicants this employer has moved past 'applied' on IIPA Jobs"
+                    style={{ background:'rgba(255,255,255,0.15)', color:'#fff', fontSize:'11.5px', fontWeight:700, padding:'4px 12px', borderRadius:'12px' }}>
+                    📈 {job.responseRate}% Response Rate
+                  </span>
+                )}
               </div>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:'10px', flexShrink:0 }}>

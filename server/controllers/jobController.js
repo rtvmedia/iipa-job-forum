@@ -49,6 +49,19 @@ const containsPayToApplyLanguage = (...fields) =>
     return !NEGATION_BEFORE.test(f.slice(0, m.index));
   }));
 
+// Response rate: the share of applications a recruiter has moved past "applied" (shortlisted,
+// interview, hired or rejected). Hidden below a minimum sample size so one or two applications
+// can't produce a misleadingly perfect (or empty) badge.
+const RESPONSE_RATE_MIN_SAMPLE = 5;
+
+const getRecruiterResponseRate = async (recruiterId) => {
+  const jobInclude = { model: Job, as: 'job', where: { recruiterId }, attributes: [] };
+  const total = await Application.count({ include: [jobInclude] });
+  if (total < RESPONSE_RATE_MIN_SAMPLE) return null;
+  const responded = await Application.count({ include: [jobInclude], where: { status: { [Op.ne]: 'applied' } } });
+  return Math.round((responded / total) * 100);
+};
+
 const getAllJobs = async (req, res) => {
   try {
     const { search, category, type, location, workAuthStatus, nationalityOpen } = req.query;
@@ -83,7 +96,8 @@ const getJobById = async (req, res) => {
       include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location'] }],
     });
     if (!job) return res.status(404).json({ message: 'Job not found' });
-    res.json(job);
+    const responseRate = await getRecruiterResponseRate(job.recruiterId);
+    res.json({ ...job.toJSON(), responseRate });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
