@@ -106,6 +106,12 @@ export default function JobDetail() {
               </h1>
               <div style={{ display:'flex', alignItems:'center', gap:'10px', flexWrap:'wrap' }}>
                 <p style={{ color:'rgba(255,255,255,0.75)', fontSize:'15px' }}>{job.company}</p>
+                {job.recruiter?.companyVerified && (
+                  <span title="This employer's business details have been verified by IIPA Jobs"
+                    style={{ background:'rgba(255,255,255,0.15)', color:'#fff', fontSize:'11.5px', fontWeight:700, padding:'3px 10px', borderRadius:'10px' }}>
+                    ✓ Verified Employer
+                  </span>
+                )}
                 <button onClick={toggleFollow} disabled={followBusy}
                   style={{
                     background: following ? '#FF9933' : 'rgba(255,255,255,0.15)',

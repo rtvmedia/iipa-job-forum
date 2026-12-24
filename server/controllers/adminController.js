@@ -44,6 +44,18 @@ const assignRole = async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 };
 
+const setCompanyVerification = async (req, res) => {
+  try {
+    const { verified } = req.body;
+    const user = await User.findByPk(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (user.role !== 'recruiter') return res.status(400).json({ message: 'Only employer accounts can be verified.' });
+    await user.update({ companyVerified: !!verified, companyVerifiedAt: verified ? new Date() : null });
+    const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
+    res.json(clean);
+  } catch (err) { res.status(500).json({ message: err.message }); }
+};
+
 // ---------- Approvals (pending users + coordinator-submitted jobs) ----------
 const getApprovals = async (req, res) => {
   try {
@@ -334,7 +346,7 @@ const deleteJobAdmin = async (req, res) => {
 };
 
 module.exports = {
-  getUsers, updateUser, deleteUser, assignRole,
+  getUsers, updateUser, deleteUser, assignRole, setCompanyVerification,
   getApprovals, decideUserApproval, decideJobApproval, editUserApproval, editJobApproval, deleteUserApproval, deleteJobApproval,
   getCoordinators,
   getReports,

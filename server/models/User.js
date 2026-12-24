@@ -20,6 +20,10 @@ const User = sequelize.define('User', {
   companyWebsite:  { type: DataTypes.STRING(200) },
   companyIndustry: { type: DataTypes.STRING(100) },
   companyAbout:    { type: DataTypes.TEXT },
+  // Set by an admin once the employer's business/commercial registration has been checked —
+  // distinct from approvalStatus, which only gates whether the account can sign in at all.
+  companyVerified:   { type: DataTypes.BOOLEAN, defaultValue: false },
+  companyVerifiedAt: { type: DataTypes.DATE },
 
   // Seeker profile depth
   currentJobTitle:    { type: DataTypes.STRING(150) },

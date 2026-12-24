@@ -11,6 +11,7 @@ router.get('/users',              ctrl.getUsers);
 router.put('/users/:id',          ctrl.updateUser);
 router.delete('/users/:id',       ctrl.deleteUser);
 router.put('/users/:id/role',     ctrl.assignRole);
+router.put('/users/:id/verify-company', ctrl.setCompanyVerification);
 
 router.get('/approvals',                  ctrl.getApprovals);
 router.put('/approvals/users/:id',        ctrl.decideUserApproval);

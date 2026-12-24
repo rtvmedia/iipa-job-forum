@@ -34,7 +34,12 @@ export default function JobCard({ job }) {
               <span style={{ background:'#fce7f3', color:'#9d174d', fontSize:'10px', fontWeight:700, padding:'2px 8px', borderRadius:'10px', whiteSpace:'nowrap', flexShrink:0 }}>🆕 New</span>
             )}
           </Link>
-          <p style={{ color:'#555', fontSize:'13px', marginTop:'2px' }}>{job.company}</p>
+          <p style={{ color:'#555', fontSize:'13px', marginTop:'2px', display:'flex', alignItems:'center', gap:'6px' }}>
+            {job.company}
+            {job.recruiter?.companyVerified && (
+              <span title="This employer's business details have been verified by IIPA Jobs" style={{ background:'#e8f1fb', color:'#0a66c2', fontSize:'10px', fontWeight:700, padding:'1px 7px', borderRadius:'9px', whiteSpace:'nowrap' }}>✓ Verified</span>
+            )}
+          </p>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:'8px', flexShrink:0 }}>
           {user?.role === 'seeker' && (

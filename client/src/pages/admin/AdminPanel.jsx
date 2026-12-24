@@ -148,6 +148,10 @@ export default function AdminPanel() {
     await api.put(`/admin/users/${id}/role`, { role });
     loadAll();
   };
+  const verifyCompany = async (id, verified) => {
+    await api.put(`/admin/users/${id}/verify-company`, { verified });
+    loadAll();
+  };
 
   // ---------- Approvals ----------
   const decideUser = async (id, action) => { await api.put(`/admin/approvals/users/${id}`, { action }); loadAll(); };
@@ -357,6 +361,11 @@ export default function AdminPanel() {
                     </div>
                     <div style={{ display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap' }}>
                       <StatusPill status={u.approvalStatus} />
+                      {u.role === 'recruiter' && (
+                        u.companyVerified
+                          ? <button onClick={() => verifyCompany(u.id, false)} style={{ background:'#e8f5e9', color:GREEN, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${GREEN}`, cursor:'pointer' }}>✓ Verified — Unverify</button>
+                          : <button onClick={() => verifyCompany(u.id, true)} style={{ background:'#fff', color:GREEN, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${GREEN}`, cursor:'pointer' }}>Verify Company</button>
+                      )}
                       {u.role !== 'coordinator' && <button onClick={() => assignRole(u.id,'coordinator')} style={{ background:INDIGO, color:'#fff', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:'none', cursor:'pointer' }}>Make Coordinator</button>}
                       {u.role !== 'admin' && u.id !== user.id && <button onClick={() => assignRole(u.id,'admin')} style={{ background:'#fff', color:'#444', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:'1px solid #ccc', cursor:'pointer' }}>Make Admin</button>}
                       <button onClick={() => setViewUser(u)} style={{ background:'#fff', color:INDIGO, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${INDIGO}`, cursor:'pointer' }}>View</button>

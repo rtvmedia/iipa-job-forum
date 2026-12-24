@@ -114,7 +114,7 @@ const getAllJobs = async (req, res) => {
 
     const jobs = await Job.findAll({
       where,
-      include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location'] }],
+      include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location', 'companyVerified'] }],
       order: [['createdAt', 'DESC']],
     });
     res.json(jobs);
@@ -126,7 +126,7 @@ const getAllJobs = async (req, res) => {
 const getJobById = async (req, res) => {
   try {
     const job = await Job.findByPk(req.params.id, {
-      include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location'] }],
+      include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location', 'companyVerified'] }],
     });
     if (!job) return res.status(404).json({ message: 'Job not found' });
     const responseRate = await getRecruiterResponseRate(job.recruiterId);
