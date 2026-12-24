@@ -247,4 +247,4 @@ const getRecruiterJobs = async (req, res) => {
   }
 };
 
-module.exports = { getAllJobs, getJobById, createJob, updateJob, deleteJob, getRecruiterJobs, containsPayToApplyLanguage };
+module.exports = { getAllJobs, getJobById, createJob, updateJob, deleteJob, getRecruiterJobs, containsPayToApplyLanguage, RECRUITER_EDITABLE_FIELDS };
