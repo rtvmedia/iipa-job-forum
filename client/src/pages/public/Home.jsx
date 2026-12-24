@@ -3,22 +3,25 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '../../api/axios';
 import EventsCarousel from '../../components/EventsCarousel';
 import useSEO from '../../hooks/useSEO';
+import { CATEGORIES as CATEGORY_NAMES } from '../../constants/categories';
 import {
-  CpuChipIcon, BanknotesIcon, UserGroupIcon, MegaphoneIcon,
-  WrenchScrewdriverIcon, HeartIcon, AcademicCapIcon, ChartBarIcon,
+  CpuChipIcon,
+  WrenchScrewdriverIcon, HeartIcon, AcademicCapIcon,
   MagnifyingGlassIcon, BuildingOffice2Icon, MapPinIcon,
+  BuildingOfficeIcon, ClipboardDocumentListIcon, BoltIcon, SunIcon,
+  CogIcon, ServerIcon, CurrencyDollarIcon, TruckIcon,
+  BuildingStorefrontIcon, ShoppingCartIcon, WrenchIcon, SignalIcon,
+  ShieldCheckIcon, UsersIcon,
 } from '@heroicons/react/24/outline';
 
-const CATEGORIES = [
-  { name:'Technology',      Icon:CpuChipIcon },
-  { name:'Finance',         Icon:BanknotesIcon },
-  { name:'Human Resources', Icon:UserGroupIcon },
-  { name:'Marketing',       Icon:MegaphoneIcon },
-  { name:'Engineering',     Icon:WrenchScrewdriverIcon },
-  { name:'Healthcare',      Icon:HeartIcon },
-  { name:'Education',       Icon:AcademicCapIcon },
-  { name:'Sales',           Icon:ChartBarIcon },
+// One icon per field, in the same order as constants/categories.js
+const CATEGORY_ICONS = [
+  BuildingOfficeIcon, ClipboardDocumentListIcon, CpuChipIcon, BoltIcon, SunIcon,
+  CogIcon, HeartIcon, ServerIcon, CurrencyDollarIcon, TruckIcon,
+  WrenchScrewdriverIcon, BuildingStorefrontIcon, ShoppingCartIcon, AcademicCapIcon,
+  WrenchIcon, SignalIcon, ShieldCheckIcon, UsersIcon,
 ];
+const CATEGORIES = CATEGORY_NAMES.map((name, i) => ({ name, Icon: CATEGORY_ICONS[i] }));
 
 const LOCATIONS = [
   { country:'India', cities:['Mumbai','Delhi','Bangalore','Hyderabad','Chennai','Pune','Kolkata'] },
@@ -243,10 +246,13 @@ export default function Home() {
       {/* CATEGORIES */}
       <section style={{ background:'#fff', padding:'28px 16px' }}>
         <div style={{ maxWidth:W, margin:'0 auto' }}>
-          <h2 style={{ fontWeight:700, fontSize:'17px', color:'#1a1a1a', marginBottom:'4px' }}>Browse by Category</h2>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'4px' }}>
+            <h2 style={{ fontWeight:700, fontSize:'17px', color:'#1a1a1a' }}>Browse by Category</h2>
+            <Link to="/jobs" style={{ color:BLUE, fontSize:'13px', fontWeight:600 }}>View All Categories →</Link>
+          </div>
           <p style={{ color:'#666', fontSize:'13px', marginBottom:'16px' }}>Explore opportunities across all industries</p>
           <div className="cat-grid">
-            {categoryCounts.map(c => (
+            {categoryCounts.slice(0, 8).map(c => (
               <Link key={c.name} to={`/jobs?category=${encodeURIComponent(c.name)}`} className="cat-card">
                 <div className="cat-icon-wrap"><c.Icon style={{ width:'22px', height:'22px', color:BLUE }} /></div>
                 <div className="cat-name" style={{ fontWeight:600, fontSize:'13px', color:'#1a1a1a' }}>{c.name}</div>

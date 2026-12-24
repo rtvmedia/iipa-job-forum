@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import { CATEGORIES } from '../../constants/categories';
 
 const BLUE = '#0a66c2';
-const CATEGORIES = ['Technology','Finance','Human Resources','Marketing','Engineering','Healthcare','Education','Sales'];
-const TYPES      = ['full-time','part-time','contract','remote','internship'];
+const TYPES = ['full-time','part-time','contract','remote','internship'];
 const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'10px 12px', fontSize:'14px', outline:'none', boxSizing:'border-box' };
 
 export default function PostJob() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ title:'', company:'', location:'', type:'full-time', category:'Technology', description:'', requirements:'', salaryMin:'', salaryMax:'', deadline:'' });
+  const [form, setForm] = useState({ title:'', company:'', location:'', type:'full-time', category:CATEGORIES[0], description:'', requirements:'', salaryMin:'', salaryMax:'', deadline:'' });
   const [saving, setSaving] = useState(false);
   const [error, setError]   = useState('');
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));

@@ -3,10 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../../api/axios';
 import JobCard from '../../components/JobCard';
 import useSEO from '../../hooks/useSEO';
+import { CATEGORIES } from '../../constants/categories';
 
-const TYPES      = ['full-time','part-time','contract','remote','internship'];
-const CATEGORIES = ['Technology','Finance','Human Resources','Marketing','Engineering','Healthcare','Education','Sales'];
-const BLUE = '#0a66c2';
+const TYPES = ['full-time','part-time','contract','remote','internship'];
+const BLUE  = '#0a66c2';
 
 export default function Jobs() {
   const [searchParams, setSearchParams] = useSearchParams();
