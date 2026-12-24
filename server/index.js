@@ -2,9 +2,11 @@ require('dotenv').config({ override: false });
 const express = require('express');
 const cors    = require('cors');
 const path    = require('path');
+const fs      = require('fs');
 const { sequelize, Job } = require('./models');
 const ensureSchema = require('./utils/ensureSchema');
 const { startJobExpiryScheduler } = require('./utils/expireJobs');
+const { buildJobPostingJsonLd, injectHead } = require('./utils/ssrMeta');
 
 const app        = express();
 const isProd     = process.env.NODE_ENV === 'production';
@@ -61,9 +63,33 @@ app.get('/api/health', (_, res) => res.json({
 
 // Serve React build in production
 if (isProd) {
+  const SITE_URL = process.env.APP_URL || 'https://iipajobs.co.in';
+  const indexHtmlPath = path.join(clientDist, 'index.html');
+
   app.use(express.static(clientDist));
+
+  // Job detail pages get server-rewritten <title>/meta/JSON-LD before the static shell
+  // is sent, so crawlers that don't run JS (and ones that do, without a render delay)
+  // see correct per-job content and schema.org JobPosting data for search.
+  app.get('/jobs/:id', async (req, res, next) => {
+    try {
+      const job = await Job.findByPk(req.params.id);
+      if (!job) return next();
+      const template = fs.readFileSync(indexHtmlPath, 'utf8');
+      const html = injectHead(template, {
+        title: `${job.title} at ${job.company} | IIPA Jobs`,
+        description: `${job.title} at ${job.company}${job.location ? ` — ${job.location}` : ''}. Apply on IIPA Jobs.`,
+        url: `${SITE_URL}/jobs/${job.id}`,
+        jsonLd: buildJobPostingJsonLd(job, SITE_URL),
+      });
+      res.send(html);
+    } catch {
+      next();
+    }
+  });
+
   app.get('/{*splat}', (req, res) => {
-    res.sendFile(path.join(clientDist, 'index.html'));
+    res.sendFile(indexHtmlPath);
   });
 }
 
