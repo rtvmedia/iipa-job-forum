@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
+import InstallApp from './InstallApp';
 
 const dashboardPath = (role) => ({
   recruiter:   '/recruiter/dashboard',
@@ -117,6 +118,7 @@ export default function Navbar() {
 
         {/* Desktop auth */}
         <div style={{ display:'flex', alignItems:'center', gap:'10px' }} className="desk-nav">
+          <InstallApp variant="desktop" />
           {user ? (
             <>
               <Link to={dashboardPath(user.role)}
@@ -189,6 +191,7 @@ export default function Navbar() {
           )}
 
           <div style={{ paddingTop:'16px', display:'flex', flexDirection:'column', gap:'10px' }}>
+            <InstallApp variant="mobile" />
             {user ? (
               <>
                 <Link to={dashboardPath(user.role)} onClick={() => setOpen(false)}
