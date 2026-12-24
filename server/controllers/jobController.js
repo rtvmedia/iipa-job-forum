@@ -192,6 +192,15 @@ const createJob = async (req, res) => {
   }
 };
 
+// A recruiter may edit the content/terms of their own posting, but never its moderation
+// state — approvalStatus, isActive and coordinatorId are admin/coordinator-only (set via
+// the separate admin routes), and recruiterId must never move to another account.
+const RECRUITER_EDITABLE_FIELDS = [
+  'title', 'company', 'location', 'type', 'category', 'description', 'requirements',
+  'salaryMin', 'salaryMax', 'deadline', 'currency', 'housingAllowance', 'transportAllowance',
+  'otherAllowance', 'workAuthStatus', 'nationalityOpen', 'requiredAccreditation', 'contractRegistered',
+];
+
 const updateJob = async (req, res) => {
   try {
     const job = await Job.findOne({ where: { id: req.params.id, recruiterId: req.user.id } });
@@ -203,7 +212,11 @@ const updateJob = async (req, res) => {
     if (containsPayToApplyLanguage(title, company, description, requirements))
       return res.status(400).json({ message: 'This posting appears to ask candidates for payment. IIPA Jobs never charges candidates, and employers may not either — please remove any fee, deposit or payment language and try again.' });
 
-    await job.update(req.body);
+    const updates = {};
+    for (const field of RECRUITER_EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+    await job.update(updates);
     res.json(job);
   } catch (err) {
     res.status(500).json({ message: err.message });
