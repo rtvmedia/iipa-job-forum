@@ -70,6 +70,7 @@ export default function JobDetail() {
   const inp = { width:'100%', border:'1px solid #ddd', borderRadius:'6px', padding:'10px 12px', fontSize:'14px', outline:'none', boxSizing:'border-box', resize:'none' };
   const hasAllowances = job.housingAllowance || job.transportAllowance || job.otherAllowance;
   const hasIntlDetails = hasAllowances || job.workAuthStatus || job.nationalityOpen || job.requiredAccreditation || job.contractRegistered;
+  const isNew = job.createdAt && (Date.now() - new Date(job.createdAt).getTime()) < 48 * 60 * 60 * 1000;
 
   return (
     <div style={{ maxWidth:'800px', margin:'0 auto', padding:'24px 16px' }}>
@@ -80,8 +81,11 @@ export default function JobDetail() {
         <div style={{ background:'linear-gradient(135deg, #062b56 0%, #0a4a8c 100%)', padding:'24px' }}>
           <div style={{ display:'flex', flexWrap:'wrap', justifyContent:'space-between', alignItems:'flex-start', gap:'12px' }}>
             <div style={{ flex:1, minWidth:0 }}>
-              <h1 style={{ fontWeight:700, fontSize:'clamp(1.2rem,3vw,1.6rem)', color:'white', lineHeight:1.2, marginBottom:'6px' }}>
+              <h1 style={{ fontWeight:700, fontSize:'clamp(1.2rem,3vw,1.6rem)', color:'white', lineHeight:1.2, marginBottom:'6px', display:'flex', alignItems:'center', gap:'10px', flexWrap:'wrap' }}>
                 {job.title}
+                {isNew && (
+                  <span style={{ background:'#fce7f3', color:'#9d174d', fontSize:'11px', fontWeight:700, padding:'3px 10px', borderRadius:'10px' }}>🆕 New</span>
+                )}
               </h1>
               <p style={{ color:'rgba(255,255,255,0.75)', fontSize:'15px' }}>{job.company}</p>
             </div>

@@ -18,6 +18,7 @@ export default function JobCard({ job }) {
     : 'Salary not disclosed';
   const tc = TYPE_COLORS[job.type] || { bg:'#f5f5f5', color:'#444' };
   const isSaved = savedCtx?.savedIds?.has(job.id);
+  const isNew = job.createdAt && (Date.now() - new Date(job.createdAt).getTime()) < 48 * 60 * 60 * 1000;
 
   return (
     <div style={{ background:'#fff', borderRadius:'8px', border:'1px solid #e0e0e0', padding:'16px', transition:'box-shadow 0.15s' }}
@@ -26,9 +27,12 @@ export default function JobCard({ job }) {
 
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'8px', marginBottom:'8px' }}>
         <div style={{ flex:1, minWidth:0 }}>
-          <Link to={`/jobs/${job.id}`} style={{ fontWeight:600, color:'#0a66c2', fontSize:'15px', display:'block' }}
-            onMouseEnter={e=>e.target.style.color='#004182'} onMouseLeave={e=>e.target.style.color='#0a66c2'}>
-            {job.title}
+          <Link to={`/jobs/${job.id}`} style={{ fontWeight:600, color:'#0a66c2', fontSize:'15px', display:'flex', alignItems:'center', gap:'6px' }}
+            onMouseEnter={e=>e.currentTarget.style.color='#004182'} onMouseLeave={e=>e.currentTarget.style.color='#0a66c2'}>
+            <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{job.title}</span>
+            {isNew && (
+              <span style={{ background:'#fce7f3', color:'#9d174d', fontSize:'10px', fontWeight:700, padding:'2px 8px', borderRadius:'10px', whiteSpace:'nowrap', flexShrink:0 }}>🆕 New</span>
+            )}
           </Link>
           <p style={{ color:'#555', fontSize:'13px', marginTop:'2px' }}>{job.company}</p>
         </div>
