@@ -67,7 +67,7 @@ function Modal({ title, onClose, children }) {
       <div style={{ background:'#fff', borderRadius:'14px', padding:'22px', width:'min(480px, 100%)', maxHeight:'90vh', overflowY:'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'14px' }}>
           <h3 style={{ fontWeight:700, fontSize:'16px', color:'#1a1a1a' }}>{title}</h3>
-          <button onClick={onClose} style={{ background:'none', border:'none', fontSize:'20px', cursor:'pointer', color:'#888' }}>×</button>
+          <button onClick={onClose} aria-label="Close dialog" style={{ background:'none', border:'none', fontSize:'20px', cursor:'pointer', color:'#888' }}>×</button>
         </div>
         {children}
       </div>
@@ -643,7 +643,7 @@ export default function AdminPanel() {
                     {(manageAlbum.images || []).map(img => (
                       <div key={img.id} style={{ position:'relative' }}>
                         <img src={img.imageUrl} alt="" style={{ width:'100%', height:'70px', objectFit:'cover', borderRadius:'8px' }} />
-                        <button onClick={() => removeImage(img.id)} style={{ position:'absolute', top:'2px', right:'2px', background:'rgba(220,38,38,0.9)', color:'#fff', border:'none', borderRadius:'50%', width:'20px', height:'20px', fontSize:'12px', cursor:'pointer', lineHeight:1 }}>×</button>
+                        <button onClick={() => removeImage(img.id)} aria-label="Remove image" style={{ position:'absolute', top:'2px', right:'2px', background:'rgba(220,38,38,0.9)', color:'#fff', border:'none', borderRadius:'50%', width:'20px', height:'20px', fontSize:'12px', cursor:'pointer', lineHeight:1 }}>×</button>
                       </div>
                     ))}
                     {(!manageAlbum.images || manageAlbum.images.length === 0) && <p style={{ color:'#888', fontSize:'12.5px', gridColumn:'1/-1' }}>No photos uploaded yet.</p>}

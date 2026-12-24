@@ -43,8 +43,13 @@ function ProtectedRoute({ children, role }) {
 function AppRoutes() {
   return (
     <div className="min-h-screen flex flex-col">
+      <a href="#main-content" style={{ position:'absolute', left:'-9999px', top:'auto', zIndex:1000, background:'#0a66c2', color:'#fff', padding:'10px 16px', borderRadius:'0 0 6px 0', fontWeight:600, fontSize:'14px' }}
+        onFocus={e => { e.target.style.left = '0'; e.target.style.top = '0'; }}
+        onBlur={e => { e.target.style.left = '-9999px'; e.target.style.top = 'auto'; }}>
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1" id="main-content">
         <Routes>
           <Route path="/"        element={<Home />} />
           <Route path="/jobs"    element={<Jobs />} />

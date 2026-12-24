@@ -76,7 +76,7 @@ function EventModal({ event, onClose, onSaved }) {
       <div style={{ background:'#fff', borderRadius:'14px', padding:'22px', width:'min(560px, 100%)', maxHeight:'92vh', overflowY:'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'14px' }}>
           <h3 style={{ fontWeight:700, fontSize:'16px', color:'#1a1a1a' }}>{isEdit ? 'Edit Event' : 'Add Event'}</h3>
-          <button onClick={onClose} style={{ background:'none', border:'none', fontSize:'20px', cursor:'pointer', color:'#888' }}>×</button>
+          <button onClick={onClose} aria-label="Close dialog" style={{ background:'none', border:'none', fontSize:'20px', cursor:'pointer', color:'#888' }}>×</button>
         </div>
         <form onSubmit={submit}>
           <label style={{ fontSize:'12.5px', color:'#555' }}>Event Title *</label>

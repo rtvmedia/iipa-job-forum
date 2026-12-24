@@ -38,18 +38,20 @@ export default function AIAssistant() {
         onClick={() => setOpen(o => !o)}
         className="fixed bottom-6 right-6 z-50 bg-[#0a2342] text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl hover:bg-[#0d2d59] transition"
         title="AI Career Assistant"
+        aria-label={open ? 'Close AI Career Assistant' : 'Open AI Career Assistant'}
+        aria-expanded={open}
       >
         🤖
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+        <div className="fixed bottom-24 right-6 z-50 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden" role="dialog" aria-label="AI Career Assistant">
           <div className="bg-[#0a2342] text-white px-4 py-3 flex items-center justify-between">
             <span className="font-semibold text-sm">AI Career Assistant</span>
-            <button onClick={() => setOpen(false)} className="text-gray-300 hover:text-white">✕</button>
+            <button onClick={() => setOpen(false)} aria-label="Close AI Career Assistant" className="text-gray-300 hover:text-white">✕</button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 max-h-72">
+          <div className="flex-1 overflow-y-auto p-3 space-y-2 max-h-72" role="log" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] px-3 py-2 rounded-xl text-sm leading-snug ${
@@ -64,7 +66,9 @@ export default function AIAssistant() {
           </div>
 
           <div className="border-t p-2 flex gap-2">
+            <label htmlFor="ai-assistant-input" className="sr-only">Ask the AI Career Assistant a question</label>
             <input
+              id="ai-assistant-input"
               className="flex-1 text-sm border rounded-lg px-3 py-2 outline-none focus:border-[#0a2342]"
               placeholder="Ask me anything…"
               value={input}

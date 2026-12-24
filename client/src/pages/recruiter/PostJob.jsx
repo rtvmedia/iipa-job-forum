@@ -57,95 +57,95 @@ export default function PostJob() {
 
         <form onSubmit={handleSubmit} style={{ padding:'24px', display:'flex', flexDirection:'column', gap:'16px' }}>
           <div>
-            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Job Title *</label>
-            <input required value={form.title} onChange={e=>set('title',e.target.value)}
+            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-job-title">Job Title *</label>
+            <input id="pj-job-title" required value={form.title} onChange={e=>set('title',e.target.value)}
               style={inp} onFocus={focus} onBlur={blur} placeholder="e.g. Senior React Developer" />
           </div>
 
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Company *</label>
-              <input required value={form.company} onChange={e=>set('company',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-company">Company *</label>
+              <input id="pj-company" required value={form.company} onChange={e=>set('company',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="Company name" />
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Location</label>
-              <input value={form.location} onChange={e=>set('location',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-location">Location</label>
+              <input id="pj-location" value={form.location} onChange={e=>set('location',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="Mumbai / Remote" />
             </div>
           </div>
 
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Job Type</label>
-              <select value={form.type} onChange={e=>set('type',e.target.value)} style={inp}>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-job-type">Job Type</label>
+              <select id="pj-job-type" value={form.type} onChange={e=>set('type',e.target.value)} style={inp}>
                 {TYPES.map(t => <option key={t} value={t} style={{ textTransform:'capitalize' }}>{t}</option>)}
               </select>
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Category</label>
-              <select value={form.category} onChange={e=>set('category',e.target.value)} style={inp}>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-category">Category</label>
+              <select id="pj-category" value={form.category} onChange={e=>set('category',e.target.value)} style={inp}>
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
           </div>
 
           <div>
-            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Job Description *</label>
-            <textarea required value={form.description} onChange={e=>set('description',e.target.value)} rows={5}
+            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-job-description">Job Description *</label>
+            <textarea id="pj-job-description" required value={form.description} onChange={e=>set('description',e.target.value)} rows={5}
               style={{ ...inp, resize:'none' }} onFocus={focus} onBlur={blur}
               placeholder="Describe the role, responsibilities, and team…" />
           </div>
 
           <div>
-            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Requirements</label>
-            <textarea value={form.requirements} onChange={e=>set('requirements',e.target.value)} rows={3}
+            <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-requirements">Requirements</label>
+            <textarea id="pj-requirements" value={form.requirements} onChange={e=>set('requirements',e.target.value)} rows={3}
               style={{ ...inp, resize:'none' }} onFocus={focus} onBlur={blur}
               placeholder="Skills, experience, qualifications required…" />
           </div>
 
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr 1fr', gap:'12px' }}>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Currency</label>
-              <select value={form.currency} onChange={e=>set('currency',e.target.value)} style={inp}>
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-currency">Currency</label>
+              <select id="pj-currency" value={form.currency} onChange={e=>set('currency',e.target.value)} style={inp}>
                 {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Min Salary ({form.currency})</label>
-              <input type="number" value={form.salaryMin} onChange={e=>set('salaryMin',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-min-salary-form">Min Salary ({form.currency})</label>
+              <input id="pj-min-salary-form" type="number" value={form.salaryMin} onChange={e=>set('salaryMin',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="80000" />
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Max Salary ({form.currency})</label>
-              <input type="number" value={form.salaryMax} onChange={e=>set('salaryMax',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-max-salary-form">Max Salary ({form.currency})</label>
+              <input id="pj-max-salary-form" type="number" value={form.salaryMax} onChange={e=>set('salaryMax',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="150000" />
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Deadline</label>
-              <input type="date" value={form.deadline} onChange={e=>set('deadline',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-deadline">Deadline</label>
+              <input id="pj-deadline" type="date" value={form.deadline} onChange={e=>set('deadline',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} />
             </div>
           </div>
 
           <div>
-            <label style={{ display:'block', fontSize:'12px', fontWeight:600, color:'#555', marginBottom:'8px', textTransform:'uppercase', letterSpacing:'0.04em' }}>
+            <p style={{ fontSize:'12px', fontWeight:600, color:'#555', marginBottom:'8px', textTransform:'uppercase', letterSpacing:'0.04em' }}>
               Allowances (optional, {form.currency})
-            </label>
+            </p>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:'12px' }}>
               <div>
-                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Housing</label>
-                <input type="number" value={form.housingAllowance} onChange={e=>set('housingAllowance',e.target.value)}
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }} htmlFor="pj-housing">Housing</label>
+                <input id="pj-housing" type="number" value={form.housingAllowance} onChange={e=>set('housingAllowance',e.target.value)}
                   style={inp} onFocus={focus} onBlur={blur} />
               </div>
               <div>
-                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Transport</label>
-                <input type="number" value={form.transportAllowance} onChange={e=>set('transportAllowance',e.target.value)}
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }} htmlFor="pj-transport">Transport</label>
+                <input id="pj-transport" type="number" value={form.transportAllowance} onChange={e=>set('transportAllowance',e.target.value)}
                   style={inp} onFocus={focus} onBlur={blur} />
               </div>
               <div>
-                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }}>Other</label>
-                <input type="number" value={form.otherAllowance} onChange={e=>set('otherAllowance',e.target.value)}
+                <label style={{ display:'block', fontSize:'12.5px', color:'#555', marginBottom:'5px' }} htmlFor="pj-other">Other</label>
+                <input id="pj-other" type="number" value={form.otherAllowance} onChange={e=>set('otherAllowance',e.target.value)}
                   style={inp} onFocus={focus} onBlur={blur} />
               </div>
             </div>
@@ -157,22 +157,22 @@ export default function PostJob() {
             </p>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginBottom:'12px' }}>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Work Authorization Status</label>
-                <select value={form.workAuthStatus} onChange={e=>set('workAuthStatus',e.target.value)} style={inp}>
+                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-work-authorization-status">Work Authorization Status</label>
+                <select id="pj-work-authorization-status" value={form.workAuthStatus} onChange={e=>set('workAuthStatus',e.target.value)} style={inp}>
                   {WORK_AUTH_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Open to candidates of any nationality?</label>
-                <select value={form.nationalityOpen} onChange={e=>set('nationalityOpen',e.target.value)} style={inp}>
+                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-open-to-candidates">Open to candidates of any nationality?</label>
+                <select id="pj-open-to-candidates" value={form.nationalityOpen} onChange={e=>set('nationalityOpen',e.target.value)} style={inp}>
                   {NATIONALITY_OPEN_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 <p style={{ fontSize:'11px', color:'#999', marginTop:'3px' }}>Employer-declared, not legal advice.</p>
               </div>
             </div>
             <div style={{ marginBottom:'12px' }}>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Required License / Accreditation (if any)</label>
-              <input value={form.requiredAccreditation} onChange={e=>set('requiredAccreditation',e.target.value)}
+              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }} htmlFor="pj-required-license-accreditation">Required License / Accreditation (if any)</label>
+              <input id="pj-required-license-accreditation" value={form.requiredAccreditation} onChange={e=>set('requiredAccreditation',e.target.value)}
                 style={inp} onFocus={focus} onBlur={blur} placeholder="e.g. Professional engineering license, healthcare registration, trade certification" />
             </div>
             <label style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'13px', color:'#333' }}>
@@ -181,7 +181,7 @@ export default function PostJob() {
             </label>
           </div>
 
-          {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
+          {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
 
           <button type="submit" disabled={saving}
             style={{ background:BLUE, color:'white', fontWeight:600, fontSize:'14px', padding:'12px', borderRadius:'20px', border:'none', opacity:saving?0.6:1, cursor:saving?'not-allowed':'pointer' }}>

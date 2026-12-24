@@ -40,6 +40,12 @@ export default function Navbar() {
     return () => document.removeEventListener('click', onClickOutside);
   }, []);
 
+  useEffect(() => {
+    const onEscape = (e) => { if (e.key === 'Escape') { setOpen(false); setFindJobsOpen(false); } };
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, []);
+
   const handleLogout = () => { logout(); navigate('/'); setOpen(false); };
 
   return (
@@ -85,7 +91,7 @@ export default function Navbar() {
           ) : (
             <>
               <div style={{ position:'relative' }}>
-                <button onClick={() => setFindJobsOpen(o => !o)}
+                <button onClick={() => setFindJobsOpen(o => !o)} aria-haspopup="true" aria-expanded={findJobsOpen}
                   style={{ background:'none', border:'none', color:'rgba(255,255,255,0.85)', fontSize:'14px', cursor:'pointer', display:'flex', alignItems:'center', gap:'4px', padding:0 }}
                   onMouseEnter={e=>e.currentTarget.style.color='#FF9933'} onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.85)'}>
                   Find Jobs <span style={{ fontSize:'10px', transform: findJobsOpen ? 'rotate(180deg)' : 'none', transition:'transform 0.15s' }}>▾</span>
@@ -146,7 +152,7 @@ export default function Navbar() {
         </div>
 
         {/* Hamburger */}
-        <button onClick={() => setOpen(o => !o)} className="mob-menu"
+        <button onClick={() => setOpen(o => !o)} className="mob-menu" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
           style={{ background:'none', border:'none', display:'flex', flexDirection:'column', gap:'5px', padding:'4px' }}>
           <span style={{ display:'block', width:'22px', height:'2px', background:'white', borderRadius:'2px', transition:'all 0.2s', transform: open ? 'rotate(45deg) translate(5px,5px)' : 'none' }} />
           <span style={{ display:'block', width:'22px', height:'2px', background:'white', borderRadius:'2px', opacity: open ? 0 : 1, transition:'all 0.2s' }} />
@@ -160,7 +166,7 @@ export default function Navbar() {
       {/* Mobile drawer */}
       <div className={`mob-drawer ${open ? 'mob-drawer-open' : ''}`}>
         <div style={{ display:'flex', justifyContent:'flex-end', padding:'12px 16px 0' }}>
-          <button onClick={() => setOpen(false)} style={{ background:'none', border:'none', color:'white', fontSize:'22px', lineHeight:1, padding:'4px 8px', cursor:'pointer' }}>×</button>
+          <button onClick={() => setOpen(false)} aria-label="Close menu" style={{ background:'none', border:'none', color:'white', fontSize:'22px', lineHeight:1, padding:'4px 8px', cursor:'pointer' }}>×</button>
         </div>
         <div style={{ padding:'4px 20px 24px', display:'flex', flexDirection:'column', gap:'4px' }}>
           <Link to="/" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Home</Link>

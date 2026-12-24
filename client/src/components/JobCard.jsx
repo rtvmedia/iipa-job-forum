@@ -43,7 +43,7 @@ export default function JobCard({ job }) {
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:'8px', flexShrink:0 }}>
           {user?.role === 'seeker' && (
-            <button onClick={() => savedCtx?.toggleSave(job.id)} title={isSaved ? 'Unsave job' : 'Save job'}
+            <button onClick={() => savedCtx?.toggleSave(job.id)} aria-label={isSaved ? 'Unsave job' : 'Save job'} aria-pressed={isSaved}
               style={{ background:'none', border:'none', cursor:'pointer', fontSize:'17px', padding:0, lineHeight:1, color: isSaved ? '#d97706' : '#bbb' }}>
               {isSaved ? '★' : '☆'}
             </button>

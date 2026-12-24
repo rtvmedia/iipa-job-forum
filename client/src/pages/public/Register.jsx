@@ -70,43 +70,43 @@ export default function Register() {
           <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px' }}>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Full Name *</label>
-                <input type="text" required value={form.fullName} onChange={e=>set('fullName',e.target.value)}
+                <label htmlFor="reg-fullName" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Full Name *</label>
+                <input id="reg-fullName" type="text" required value={form.fullName} onChange={e=>set('fullName',e.target.value)}
                   style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="Your full name" />
               </div>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Email *</label>
-                <input type="email" required value={form.email} onChange={e=>set('email',e.target.value)}
+                <label htmlFor="reg-email" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Email *</label>
+                <input id="reg-email" type="email" required value={form.email} onChange={e=>set('email',e.target.value)}
                   style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="you@example.com" />
               </div>
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password *</label>
-              <input type="password" required minLength={6} value={form.password} onChange={e=>set('password',e.target.value)}
+              <label htmlFor="reg-password" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password *</label>
+              <input id="reg-password" type="password" required minLength={6} value={form.password} onChange={e=>set('password',e.target.value)}
                 style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="6+ characters" />
             </div>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px' }}>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Phone</label>
-                <input type="tel" value={form.phone} onChange={e=>set('phone',e.target.value)}
+                <label htmlFor="reg-phone" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Phone</label>
+                <input id="reg-phone" type="tel" value={form.phone} onChange={e=>set('phone',e.target.value)}
                   style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="+91-..." />
               </div>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>City</label>
-                <input type="text" value={form.location} onChange={e=>set('location',e.target.value)}
+                <label htmlFor="reg-location" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>City</label>
+                <input id="reg-location" type="text" value={form.location} onChange={e=>set('location',e.target.value)}
                   style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="Mumbai, Delhi…" />
               </div>
             </div>
             {role === 'seeker' && (
               <>
                 <div>
-                  <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>LinkedIn Profile URL *</label>
-                  <input type="text" inputMode="url" value={form.linkedinProfile} onChange={e=>set('linkedinProfile',e.target.value)}
+                  <label htmlFor="reg-linkedin" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>LinkedIn Profile URL *</label>
+                  <input id="reg-linkedin" type="text" inputMode="url" value={form.linkedinProfile} onChange={e=>set('linkedinProfile',e.target.value)}
                     style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="https://www.linkedin.com/in/username" />
                 </div>
                 <div>
-                  <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>How did you hear about IIPA Jobs? *</label>
-                  <select value={form.referralSource} onChange={e=>setForm(f=>({ ...f, referralSource:e.target.value, iipaReferredBy: SOURCES_WITH_REFERRER.includes(e.target.value) ? f.iipaReferredBy : '', iipaMemberId: e.target.value === 'IIPA Member' ? f.iipaMemberId : '' }))}
+                  <label htmlFor="reg-referral" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>How did you hear about IIPA Jobs? *</label>
+                  <select id="reg-referral" value={form.referralSource} onChange={e=>setForm(f=>({ ...f, referralSource:e.target.value, iipaReferredBy: SOURCES_WITH_REFERRER.includes(e.target.value) ? f.iipaReferredBy : '', iipaMemberId: e.target.value === 'IIPA Member' ? f.iipaMemberId : '' }))}
                     style={{ ...inp, background:'#fff' }}>
                     <option value="">Select an option</option>
                     {REFERRAL_SOURCES.map(o => <option key={o} value={o}>{o}</option>)}
@@ -116,14 +116,14 @@ export default function Register() {
                 {SOURCES_WITH_REFERRER.includes(form.referralSource) && (
                   <div style={{ display:'grid', gridTemplateColumns: form.referralSource === 'IIPA Member' ? '1fr 1fr' : '1fr', gap:'10px' }} className="ref-grid">
                     <div>
-                      <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Referred By</label>
-                      <input type="text" maxLength={150} value={form.iipaReferredBy} onChange={e=>set('iipaReferredBy',e.target.value)}
+                      <label htmlFor="reg-referredBy" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Referred By</label>
+                      <input id="reg-referredBy" type="text" maxLength={150} value={form.iipaReferredBy} onChange={e=>set('iipaReferredBy',e.target.value)}
                         style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="Name of the person who referred you" />
                     </div>
                     {form.referralSource === 'IIPA Member' && (
                       <div>
-                        <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>IIPA Member ID <span style={{ color:'#999', fontWeight:400 }}>(optional)</span></label>
-                        <input type="text" maxLength={60} value={form.iipaMemberId} onChange={e=>set('iipaMemberId',e.target.value)}
+                        <label htmlFor="reg-memberId" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>IIPA Member ID <span style={{ color:'#999', fontWeight:400 }}>(optional)</span></label>
+                        <input id="reg-memberId" type="text" maxLength={60} value={form.iipaMemberId} onChange={e=>set('iipaMemberId',e.target.value)}
                           style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} />
                       </div>
                     )}
@@ -131,7 +131,7 @@ export default function Register() {
                 )}
               </>
             )}
-            {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
+            {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
             <button type="submit" disabled={loading}
               style={{ background:BLUE, color:'#fff', fontWeight:700, fontSize:'15px', padding:'12px', borderRadius:'24px', border:'none', opacity:loading?0.65:1, cursor:loading?'not-allowed':'pointer', marginTop:'4px' }}>
               {loading ? 'Creating account…' : 'Agree & Join'}

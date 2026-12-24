@@ -62,14 +62,14 @@ export default function Login() {
             <form onSubmit={handleTwoFaSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
               <p style={{ fontSize:'13px', color:'#555' }}>Enter the 6-digit code from your authenticator app.</p>
               <div>
-                <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Authentication Code</label>
-                <input type="text" inputMode="numeric" maxLength={6} autoFocus required value={twoFaCode}
+                <label htmlFor="login-2fa-code" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Authentication Code</label>
+                <input id="login-2fa-code" type="text" inputMode="numeric" maxLength={6} autoFocus required value={twoFaCode}
                   onChange={e => setTwoFaCode(e.target.value.replace(/\D/g,''))}
                   style={{ ...inp, letterSpacing:'0.3em', fontSize:'18px', textAlign:'center' }}
                   onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
                   placeholder="000000" />
               </div>
-              {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
+              {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
               <button type="submit" disabled={loading || twoFaCode.length !== 6}
                 style={{ background:BLUE, color:'#fff', fontWeight:700, fontSize:'15px', padding:'12px', borderRadius:'24px', border:'none', opacity:(loading || twoFaCode.length !== 6)?0.65:1, cursor:(loading || twoFaCode.length !== 6)?'not-allowed':'pointer', marginTop:'4px' }}>
                 {loading ? 'Verifying…' : 'Verify & Sign in'}
@@ -82,18 +82,18 @@ export default function Login() {
           ) : (
           <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Email</label>
-              <input type="email" required value={form.email} onChange={e => setForm(f=>({...f,email:e.target.value}))}
+              <label htmlFor="login-email" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Email</label>
+              <input id="login-email" type="email" required value={form.email} onChange={e => setForm(f=>({...f,email:e.target.value}))}
                 style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
                 placeholder="you@example.com" />
             </div>
             <div>
-              <label style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password</label>
-              <input type="password" required value={form.password} onChange={e => setForm(f=>({...f,password:e.target.value}))}
+              <label htmlFor="login-password" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password</label>
+              <input id="login-password" type="password" required value={form.password} onChange={e => setForm(f=>({...f,password:e.target.value}))}
                 style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
                 placeholder="••••••••" />
             </div>
-            {error && <p style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
+            {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
             {unverified && (
               <div style={{ background:'#f0f7ff', border:'1px solid #c8e0f9', borderRadius:'6px', padding:'10px 12px', fontSize:'13px', color:'#004182' }}>
                 <button type="button" onClick={resend} style={{ background:'none', border:'none', color:BLUE, fontWeight:700, cursor:'pointer', padding:0, textDecoration:'underline' }}>Resend verification email</button>
