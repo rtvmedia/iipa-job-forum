@@ -18,6 +18,7 @@ import Employers    from './pages/public/Employers';
 import Privacy      from './pages/public/Privacy';
 import Terms        from './pages/public/Terms';
 import Safety        from './pages/public/Safety';
+import Guidance       from './pages/public/Guidance';
 import VerifyEmail  from './pages/public/VerifyEmail';
 
 import SeekerDashboard from './pages/seeker/Dashboard';
@@ -56,6 +57,7 @@ function AppRoutes() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/safety" element={<Safety />} />
+          <Route path="/guidance" element={<Guidance />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
 
           <Route path="/seeker/dashboard" element={

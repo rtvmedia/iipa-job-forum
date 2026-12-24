@@ -1,0 +1,42 @@
+RESUME / CV TEMPLATE - IIPA Jobs
+=================================
+Fill in each section. Keep it to 1-2 pages. Use plain, scannable formatting
+(no tables, text boxes or columns) so both recruiters and ATS software can read it.
+
+FULL NAME
+Phone | Email | City, Country | LinkedIn (if any)
+
+PROFESSIONAL SUMMARY
+2-3 lines: your role/title, years of experience, and your strongest skill area.
+Example: "Mechanical Engineer with 6 years of experience in MEP design and site
+supervision for large-scale infrastructure projects. Skilled in AutoCAD, Revit
+and coordination with multidisciplinary teams."
+
+KEY SKILLS
+List 8-12 skills relevant to the role you're applying for, separated by commas
+or bullet points. Match the exact wording used in the job description where it
+genuinely applies - this helps both a human reader and an ATS keyword match.
+
+WORK EXPERIENCE
+(Most recent first. Repeat this block for each role.)
+Job Title - Company Name - City, Country - Month/Year to Month/Year
+- Start each bullet with an action verb (Managed, Designed, Reduced, Led...)
+- Include a measurable result where possible (%, amount, time saved, team size)
+- 3-5 bullets per role is usually enough
+
+EDUCATION
+Degree, Institution, Year
+Relevant certifications or licenses (list separately if required for your field)
+
+CERTIFICATIONS / LICENSES
+List any professional licenses, trade certifications or accreditations required
+for your field (engineering license, healthcare registration, safety
+certification, etc.) with the issuing body and validity date if applicable.
+
+LANGUAGES
+Language - Proficiency level (Native / Fluent / Conversational)
+
+---
+Tip: Tailor your summary and key skills to each job you apply for. A resume that
+matches the job description closely is both easier for a recruiter to shortlist
+and easier for applicant tracking systems to parse correctly.

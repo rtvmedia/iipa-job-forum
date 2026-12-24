@@ -104,6 +104,7 @@ export default function Navbar() {
               </div>
 
               <Link to="/register?role=seeker" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Create Profile</Link>
+              <Link to="/guidance" style={{ color:'rgba(255,255,255,0.85)' }} onMouseEnter={e=>e.target.style.color='#FF9933'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.85)'}>Job Search Guidance</Link>
             </>
           )}
         </div>
@@ -177,6 +178,7 @@ export default function Navbar() {
                 </Link>
               ))}
               <Link to="/register?role=seeker" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Create Profile</Link>
+              <Link to="/guidance" onClick={() => setOpen(false)} style={{ color:'rgba(255,255,255,0.85)', fontSize:'16px', padding:'12px 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>Job Search Guidance</Link>
             </>
           )}
 
