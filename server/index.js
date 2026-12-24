@@ -2,8 +2,9 @@ require('dotenv').config({ override: false });
 const express = require('express');
 const cors    = require('cors');
 const path    = require('path');
-const { sequelize } = require('./models');
+const { sequelize, Job } = require('./models');
 const ensureSchema = require('./utils/ensureSchema');
+const { startJobExpiryScheduler } = require('./utils/expireJobs');
 
 const app        = express();
 const isProd     = process.env.NODE_ENV === 'production';
@@ -90,6 +91,7 @@ sequelize.authenticate()
   })
   .then(() => console.log('Tables synced.'))
   .then(() => ensureSchema(sequelize))
+  .then(() => startJobExpiryScheduler(Job))
   .catch(err => {
     console.error('DB connection failed:', err.message);
     // Don't exit — keep server running so we can debug

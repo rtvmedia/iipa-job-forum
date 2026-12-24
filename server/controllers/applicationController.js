@@ -44,6 +44,9 @@ const notifyStatusChange = async (app, job) => {
 const applyToJob = async (req, res) => {
   try {
     const { jobId, coverLetter } = req.body;
+    const job = await Job.findByPk(jobId);
+    if (!job || !job.isActive) return res.status(410).json({ message: 'This job posting is no longer accepting applications.' });
+
     const exists = await Application.findOne({ where: { jobId, seekerId: req.user.id } });
     if (exists) return res.status(409).json({ message: 'Already applied to this job' });
 

@@ -27,7 +27,13 @@ const containsPayToApplyLanguage = (...fields) =>
 const getAllJobs = async (req, res) => {
   try {
     const { search, category, type, location, workAuthStatus, nationalityOpen } = req.query;
-    const where = { isActive: true, approvalStatus: 'approved' };
+    const today = new Date().toISOString().slice(0, 10);
+    // Auto-expiry: hide a job past its deadline immediately, even before the hourly sweep
+    // (utils/expireJobs.js) has had a chance to flip isActive to false.
+    const where = {
+      isActive: true, approvalStatus: 'approved',
+      [Op.or]: [{ deadline: null }, { deadline: { [Op.gte]: today } }],
+    };
     if (search)   where.title       = { [Op.like]: `%${search}%` };
     if (category) where.category    = category;
     if (type)     where.type        = type;

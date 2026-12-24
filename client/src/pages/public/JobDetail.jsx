@@ -196,7 +196,11 @@ export default function JobDetail() {
           </section>
 
           <div style={{ borderTop:'1px solid #e8e8e8', paddingTop:'20px' }}>
-            {user?.role === 'seeker' && (
+            {!job.isActive ? (
+              <div style={{ background:'#f0f0f0', border:'1px solid #ddd', borderRadius:'6px', padding:'14px 16px', color:'#666', fontSize:'14px' }}>
+                This job posting is closed and no longer accepting applications.
+              </div>
+            ) : user?.role === 'seeker' && (
               applied ? (
                 <div style={{ background:'#e8f5e9', border:'1px solid #c8e6c9', borderRadius:'6px', padding:'14px 16px', color:'#2e7d32', fontSize:'14px' }}>
                   ✅ Application submitted successfully!
@@ -226,7 +230,7 @@ export default function JobDetail() {
               )
             )}
 
-            {!user && (
+            {job.isActive && !user && (
               <Link to="/login"
                 style={{ display:'inline-block', background:BLUE, color:'#fff', fontWeight:700, fontSize:'14px', padding:'11px 32px', borderRadius:'20px' }}>
                 Sign In to Apply
