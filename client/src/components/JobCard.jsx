@@ -54,6 +54,13 @@ export default function JobCard({ job }) {
         </div>
       </div>
 
+      {job.matchScore != null && (
+        <p title={job.matchScore.matched?.length ? `Matches: ${job.matchScore.matched.join(', ')}` : undefined}
+          style={{ fontSize:'12px', fontWeight:700, color: job.matchScore.percent >= 50 ? '#057642' : '#b45309', marginBottom:'8px' }}>
+          🎯 {job.matchScore.percent}% match with your skills
+        </p>
+      )}
+
       <div style={{ display:'flex', flexWrap:'wrap', gap:'12px', fontSize:'13px', color:'#666', marginBottom:'10px' }}>
         <span>📍 {job.location || 'India'}</span>
         <span>💼 {job.category || 'General'}</span>

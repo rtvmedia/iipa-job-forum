@@ -1,6 +1,15 @@
 const { Job, User, Application, CompanyFollow, SavedSearch } = require('../models');
 const { Op } = require('sequelize');
 const { isMailConfigured, sendMail, escapeHtml } = require('../utils/mailer');
+const { computeMatchScore } = require('../utils/jobMatch');
+
+// When the request is from an authenticated seeker, fetch their skills once so a match
+// score can be attached to job results — null for anyone else (recruiters, admins, guests).
+const getSeekerSkills = async (req) => {
+  if (req.user?.role !== 'seeker') return null;
+  const seeker = await User.findByPk(req.user.id, { attributes: ['skills'] });
+  return seeker?.skills || null;
+};
 
 // Tell anyone following a company when it posts a new job. Best-effort — a mail failure
 // should never block the job from being created.
@@ -117,7 +126,12 @@ const getAllJobs = async (req, res) => {
       include: [{ model: User, as: 'recruiter', attributes: ['fullName', 'location', 'companyVerified'] }],
       order: [['createdAt', 'DESC']],
     });
-    res.json(jobs);
+
+    const seekerSkills = await getSeekerSkills(req);
+    const result = seekerSkills
+      ? jobs.map(job => ({ ...job.toJSON(), matchScore: computeMatchScore(seekerSkills, job) }))
+      : jobs;
+    res.json(result);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -130,7 +144,9 @@ const getJobById = async (req, res) => {
     });
     if (!job) return res.status(404).json({ message: 'Job not found' });
     const responseRate = await getRecruiterResponseRate(job.recruiterId);
-    res.json({ ...job.toJSON(), responseRate });
+    const seekerSkills = await getSeekerSkills(req);
+    const matchScore = seekerSkills ? computeMatchScore(seekerSkills, job) : null;
+    res.json({ ...job.toJSON(), responseRate, matchScore });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

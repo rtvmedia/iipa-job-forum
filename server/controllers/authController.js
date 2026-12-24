@@ -4,6 +4,7 @@ const { User } = require('../models');
 const { checkToken } = require('./twoFactorController');
 const { isValidLinkedIn, normalizeLinkedIn, REFERRAL_SOURCES } = require('../utils/validators');
 const { isMailConfigured, newVerifyToken, hashToken, sendVerificationEmail, VERIFY_TTL_MS } = require('../utils/mailer');
+const { extractText, parseResumeFields } = require('../utils/resumeParser');
 
 // Email verification is enforced for self-registered accounts once the mailbox is configured.
 const needsVerification = (user) => isMailConfigured() && PUBLIC_ROLES.includes(user.role) && !user.emailVerified;
@@ -148,7 +149,18 @@ const uploadResume = async (req, res) => {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
     const resumeUrl = `/uploads/${req.file.filename}`;
     await User.update({ resumeUrl }, { where: { id: req.user.id } });
-    res.json({ resumeUrl });
+
+    // Best-effort autofill extraction — a parse failure (encrypted PDF, legacy .doc,
+    // scanned/image-only resume) should never fail the upload itself.
+    let parsed = null;
+    try {
+      const text = await extractText(req.file.path, req.file.mimetype);
+      parsed = parseResumeFields(text);
+    } catch {
+      parsed = null;
+    }
+
+    res.json({ resumeUrl, parsed });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

@@ -21,4 +21,17 @@ const requireRole = (role) => (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, requireRole };
+// For public endpoints that add extra detail when a request happens to be authenticated
+// (e.g. a seeker's job-match score) — never rejects, just leaves req.user unset.
+const optionalAuthenticate = (req, res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) return next();
+  try {
+    req.user = jwt.verify(header.split(' ')[1], process.env.JWT_SECRET);
+  } catch {
+    // Invalid/expired token on a public route — ignore and proceed unauthenticated.
+  }
+  next();
+};
+
+module.exports = { authenticate, requireRole, optionalAuthenticate };

@@ -127,6 +127,12 @@ export default function JobDetail() {
                     📈 {job.responseRate}% Response Rate
                   </span>
                 )}
+                {job.matchScore != null && (
+                  <span title={job.matchScore.missing?.length ? `Not matched: ${job.matchScore.missing.join(', ')}` : 'All your skills match this job'}
+                    style={{ background:'rgba(255,255,255,0.15)', color:'#fff', fontSize:'11.5px', fontWeight:700, padding:'4px 12px', borderRadius:'12px' }}>
+                    🎯 {job.matchScore.percent}% Match with Your Skills
+                  </span>
+                )}
               </div>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:'10px', flexShrink:0 }}>

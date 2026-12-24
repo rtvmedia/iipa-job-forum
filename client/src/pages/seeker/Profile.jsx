@@ -221,6 +221,7 @@ export default function SeekerProfile() {
   const [error, setError]   = useState('');
   const [resumeUrl, setResumeUrl] = useState('');
   const [uploadingResume, setUploadingResume] = useState(false);
+  const [parsedResume, setParsedResume] = useState(null);
 
   const [workExp, setWorkExp] = useState([]);
   const [education, setEducation] = useState([]);
@@ -273,12 +274,32 @@ export default function SeekerProfile() {
   const handleResumeUpload = async (file) => {
     if (!file) return;
     setUploadingResume(true);
+    setParsedResume(null);
     try {
       const formData = new FormData();
       formData.append('resume', file);
       const { data } = await api.post('/auth/resume', formData);
       setResumeUrl(data.resumeUrl);
+      // Only offer autofill for fields that are empty or found something new — never
+      // silently overwrite details the seeker already filled in.
+      const p = data.parsed;
+      if (p && (p.email || p.phone || p.yearsOfExperience || p.skills?.length)) {
+        setParsedResume(p);
+      }
     } finally { setUploadingResume(false); }
+  };
+
+  const applyResumeAutofill = () => {
+    if (!parsedResume) return;
+    setForm(f => ({
+      ...f,
+      phone: f.phone || parsedResume.phone || f.phone,
+      yearsOfExperience: f.yearsOfExperience || parsedResume.yearsOfExperience || f.yearsOfExperience,
+      skills: f.skills
+        ? Array.from(new Set([...f.skills.split(',').map(s => s.trim()).filter(Boolean), ...(parsedResume.skills || [])])).join(', ')
+        : (parsedResume.skills || []).join(', '),
+    }));
+    setParsedResume(null);
   };
 
   // Languages (simple inline repeatable, no backend table — stored as JSON on User)
@@ -600,6 +621,21 @@ export default function SeekerProfile() {
             </label>
           )}
           <p style={{ color:'#888', fontSize:'11.5px', marginTop:'8px' }}>PDF or Word document, up to 8MB.</p>
+
+          {parsedResume && (
+            <div style={{ background:'#f0f7ff', border:'1px solid #c8e0f9', borderRadius:'8px', padding:'14px 16px', marginTop:'14px' }}>
+              <p style={{ fontSize:'13px', fontWeight:600, color:'#1a1a1a', marginBottom:'8px' }}>We found some details in your resume:</p>
+              <ul style={{ fontSize:'12.5px', color:'#444', margin:'0 0 10px 18px', lineHeight:1.7 }}>
+                {parsedResume.phone && <li>Phone: {parsedResume.phone}</li>}
+                {parsedResume.yearsOfExperience && <li>Years of experience: {parsedResume.yearsOfExperience}</li>}
+                {parsedResume.skills?.length > 0 && <li>Skills: {parsedResume.skills.join(', ')}</li>}
+              </ul>
+              <div style={{ display:'flex', gap:'8px' }}>
+                <button type="button" onClick={applyResumeAutofill} style={btnPrimary}>Use these to fill my profile</button>
+                <button type="button" onClick={() => setParsedResume(null)} style={{ ...btnGhost, color:'#666', borderColor:'#ccc' }}>Dismiss</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
