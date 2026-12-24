@@ -55,6 +55,11 @@ const applyToJob = async (req, res) => {
     });
     res.status(201).json(application);
   } catch (err) {
+    // Two near-simultaneous submits can both pass the findOne check above before either
+    // create() lands — the unique index on (jobId, seekerId) catches that race here.
+    if (err.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({ message: 'Already applied to this job' });
+    }
     res.status(500).json({ message: err.message });
   }
 };

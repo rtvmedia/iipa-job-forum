@@ -9,6 +9,13 @@ const Application = sequelize.define('Application', {
   coverLetter: { type: DataTypes.TEXT },
   resumeUrl:   { type: DataTypes.STRING(300) },
   notes:       { type: DataTypes.TEXT },
-}, { tableName: 'applications', timestamps: true });
+}, {
+  tableName: 'applications',
+  timestamps: true,
+  // Backs the duplicate-application check in applicationController.applyToJob — without
+  // this at the DB level, two near-simultaneous submits can both pass the check-then-create
+  // race and create duplicate applications.
+  indexes: [{ unique: true, fields: ['jobId', 'seekerId'] }],
+});
 
 module.exports = Application;

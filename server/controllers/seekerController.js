@@ -2,6 +2,15 @@ const { WorkExperience, Education, Certification, SavedJob, Job, User, Project, 
 
 const requireFields = (body, fields) => fields.filter(f => !String(body[f] ?? '').trim());
 
+// Strip fields a client must never be able to set directly on an update — ownership
+// (userId) and identity/bookkeeping columns are only ever set by the server itself.
+const OWNERSHIP_FIELDS = ['id', 'userId', 'createdAt', 'updatedAt'];
+const sanitizeUpdate = (body) => {
+  const clean = { ...body };
+  for (const field of OWNERSHIP_FIELDS) delete clean[field];
+  return clean;
+};
+
 // ---------- Work Experience ----------
 const getWorkExperiences = async (req, res) => {
   const rows = await WorkExperience.findAll({ where: { userId: req.user.id }, order: [['startDate', 'DESC']] });
@@ -16,7 +25,7 @@ const addWorkExperience = async (req, res) => {
 const updateWorkExperience = async (req, res) => {
   const row = await WorkExperience.findOne({ where: { id: req.params.id, userId: req.user.id } });
   if (!row) return res.status(404).json({ message: 'Not found' });
-  await row.update(req.body);
+  await row.update(sanitizeUpdate(req.body));
   res.json(row);
 };
 const deleteWorkExperience = async (req, res) => {
@@ -40,7 +49,7 @@ const addEducation = async (req, res) => {
 const updateEducation = async (req, res) => {
   const row = await Education.findOne({ where: { id: req.params.id, userId: req.user.id } });
   if (!row) return res.status(404).json({ message: 'Not found' });
-  await row.update(req.body);
+  await row.update(sanitizeUpdate(req.body));
   res.json(row);
 };
 const deleteEducation = async (req, res) => {
@@ -64,7 +73,7 @@ const addCertification = async (req, res) => {
 const updateCertification = async (req, res) => {
   const row = await Certification.findOne({ where: { id: req.params.id, userId: req.user.id } });
   if (!row) return res.status(404).json({ message: 'Not found' });
-  await row.update(req.body);
+  await row.update(sanitizeUpdate(req.body));
   res.json(row);
 };
 const deleteCertification = async (req, res) => {
@@ -107,7 +116,7 @@ const addProject = async (req, res) => {
 const updateProject = async (req, res) => {
   const row = await Project.findOne({ where: { id: req.params.id, userId: req.user.id } });
   if (!row) return res.status(404).json({ message: 'Not found' });
-  await row.update(req.body);
+  await row.update(sanitizeUpdate(req.body));
   res.json(row);
 };
 const deleteProject = async (req, res) => {
@@ -131,7 +140,7 @@ const addReference = async (req, res) => {
 const updateReference = async (req, res) => {
   const row = await Reference.findOne({ where: { id: req.params.id, userId: req.user.id } });
   if (!row) return res.status(404).json({ message: 'Not found' });
-  await row.update(req.body);
+  await row.update(sanitizeUpdate(req.body));
   res.json(row);
 };
 const deleteReference = async (req, res) => {
@@ -158,4 +167,5 @@ module.exports = {
   getProjects, addProject, updateProject, deleteProject,
   getReferences, addReference, updateReference, deleteReference,
   uploadAvatar,
+  sanitizeUpdate,
 };
