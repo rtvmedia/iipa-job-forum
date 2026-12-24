@@ -42,6 +42,8 @@ app.use('/api/settings',     require('./routes/settings'));
 app.use('/api/seeker',       require('./routes/seeker'));
 app.use('/api/contact',      require('./routes/contact'));
 
+app.use('/', require('./routes/sitemap'));
+
 app.get('/api/health', (_, res) => res.json({
   status: 'ok',
   time: new Date(),

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '../../api/axios';
 import EventsCarousel from '../../components/EventsCarousel';
+import useSEO from '../../hooks/useSEO';
 import {
   CpuChipIcon, BanknotesIcon, UserGroupIcon, MegaphoneIcon,
   WrenchScrewdriverIcon, HeartIcon, AcademicCapIcon, ChartBarIcon,
@@ -88,6 +89,7 @@ function LocationDropdown({ value, onChange }) {
 }
 
 export default function Home() {
+  useSEO({ path: '/', description: 'IIPA Jobs connects professionals with career opportunities across India and abroad. Search live vacancies, build your profile, and apply directly — free for job seekers, always.' });
   const [search, setSearch]     = useState('');
   const [location, setLocation] = useState('');
   const [jobs, setJobs]         = useState([]);

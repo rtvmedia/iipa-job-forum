@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import useSEO from '../../hooks/useSEO';
 
 const BLUE = '#0a66c2';
 const W = '1320px';
@@ -11,6 +12,7 @@ const AUDIENCES = [
 ];
 
 export default function About() {
+  useSEO({ path: '/about', title: 'About Us', description: 'IIPA Jobs is a platform designed to help professionals discover career opportunities in India and abroad, connecting job seekers with employers and recruiters.' });
   return (
     <div>
       <section style={{ background:'linear-gradient(135deg, #062b56 0%, #0a4a8c 100%)', padding:'48px 16px', textAlign:'center' }}>

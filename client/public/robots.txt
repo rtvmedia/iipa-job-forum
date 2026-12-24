@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /seeker/
+Disallow: /recruiter/
+Disallow: /admin/
+Disallow: /coordinator/
+Disallow: /verify-email
+
+Sitemap: https://iipajobs.co.in/sitemap.xml

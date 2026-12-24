@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/axios';
 import JobCard from '../../components/JobCard';
+import useSEO from '../../hooks/useSEO';
 
 const TYPES      = ['full-time','part-time','contract','remote','internship'];
 const CATEGORIES = ['Technology','Finance','Human Resources','Marketing','Engineering','Healthcare','Education','Sales'];
@@ -18,6 +19,12 @@ export default function Jobs() {
   const type     = searchParams.get('type')     || '';
   const location = searchParams.get('location') || '';
   const view     = searchParams.get('view')     || '';
+
+  useSEO({
+    path: '/jobs',
+    title: [search, category, location].filter(Boolean).join(' · ') || 'Find Jobs',
+    description: 'Browse live job vacancies on IIPA Jobs. Filter by category, job type and location, and apply directly — free for job seekers, always.',
+  });
 
   useEffect(() => {
     setLoading(true);

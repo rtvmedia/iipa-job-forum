@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSavedJobs } from '../../context/SavedJobsContext';
+import useSEO from '../../hooks/useSEO';
 
 const BLUE = '#0a66c2';
 
@@ -12,6 +13,11 @@ export default function JobDetail() {
   const savedCtx = useSavedJobs();
   const navigate = useNavigate();
   const [job, setJob]           = useState(null);
+  useSEO({
+    path: `/jobs/${id}`,
+    title: job ? `${job.title} at ${job.company}` : 'Job Details',
+    description: job ? `${job.title} at ${job.company}${job.location ? ` — ${job.location}` : ''}. Apply on IIPA Jobs.` : undefined,
+  });
   const [loading, setLoading]   = useState(true);
   const [applying, setApplying] = useState(false);
   const [applied, setApplied]   = useState(false);

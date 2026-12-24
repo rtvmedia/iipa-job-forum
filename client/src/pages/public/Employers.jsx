@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import useSEO from '../../hooks/useSEO';
 
 const GOLD = '#d97706';
 const BLUE = '#0a66c2';
@@ -11,6 +12,7 @@ const TABS = [
 ];
 
 export default function Employers() {
+  useSEO({ path: '/employers', title: 'For Employers', description: 'Post vacancies, review candidates, and manage your hiring pipeline on IIPA Jobs.' });
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const [tab, setTabState] = useState(['home','postjob','candidates'].includes(tabParam) ? tabParam : 'home');
