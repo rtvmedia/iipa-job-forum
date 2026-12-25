@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
 import InstallApp from './InstallApp';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -27,7 +28,12 @@ export default function Navbar() {
   const isEmployerContext = location.pathname.startsWith('/employers');
   const [open, setOpen] = useState(false);
   const [findJobsOpen, setFindJobsOpen] = useState(false);
+  const [logoUrl, setLogoUrl] = useState(null);
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    api.get('/settings').then(r => setLogoUrl(r.data?.headerLogoUrl || null)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const onClickOutside = (e) => {
@@ -51,15 +57,17 @@ export default function Navbar() {
 
         {/* Logo */}
         <Link to="/" onClick={() => setOpen(false)} style={{ display:'flex', alignItems:'center', gap:'12px', flexShrink:0 }}>
-          <span style={{ display:'flex', flexDirection:'column', alignItems:'center', flexShrink:0 }}>
-            <img src="/icons/logo-wordmark.svg" alt="IIPA Jobs" style={{
-              width:'54px', height:'54px', objectFit:'cover', borderRadius:'50%', display:'block',
-              filter:'drop-shadow(0 2px 6px rgba(0,0,0,0.35))',
-            }} />
-            <span style={{ color:'rgba(255,255,255,0.8)', fontSize:'9.5px', fontWeight:600, lineHeight:1.25, textAlign:'center', marginTop:'3px', letterSpacing:'0.01em' }}>
-              International Indian<br />Professionals Association
+          {logoUrl && (
+            <span style={{ display:'flex', flexDirection:'column', alignItems:'center', flexShrink:0 }}>
+              <img src={logoUrl} alt="Logo" style={{
+                width:'54px', height:'54px', objectFit:'cover', borderRadius:'50%', display:'block',
+                filter:'drop-shadow(0 2px 6px rgba(0,0,0,0.35))',
+              }} />
+              <span style={{ color:'rgba(255,255,255,0.8)', fontSize:'9.5px', fontWeight:600, lineHeight:1.25, textAlign:'center', marginTop:'3px', letterSpacing:'0.01em' }}>
+                International Indian<br />Professionals Association
+              </span>
             </span>
-          </span>
+          )}
           <span style={{ display:'flex', flexDirection:'column', justifyContent:'center', gap:'1px' }}>
             <span style={{ display:'flex', alignItems:'baseline', gap:'6px' }}>
               <span style={{ color:'#FF9933', fontWeight:700, fontSize:'19px' }}>IIPA</span>
