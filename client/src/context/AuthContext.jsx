@@ -15,8 +15,8 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const verifyTwoFactorLogin = async (tempToken, token) => {
-    const { data } = await api.post('/auth/2fa/login-verify', { tempToken, token });
+  const verifyTwoFactorLogin = async (tempToken, token, rememberDevice) => {
+    const { data } = await api.post('/auth/2fa/login-verify', { tempToken, token, rememberDevice });
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
     return data.user;

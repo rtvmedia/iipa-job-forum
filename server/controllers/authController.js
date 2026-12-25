@@ -6,6 +6,7 @@ const { isValidLinkedIn, normalizeLinkedIn, REFERRAL_SOURCES } = require('../uti
 const { isMailConfigured, newVerifyToken, hashToken, sendVerificationEmail, VERIFY_TTL_MS } = require('../utils/mailer');
 const { extractText, parseResumeFields } = require('../utils/resumeParser');
 const { matchesSignature } = require('../utils/fileSignature');
+const { setAuthCookie, clearAuthCookie, setTrustedDeviceCookie, isDeviceTrusted } = require('../utils/authCookies');
 
 // Email verification is enforced for self-registered accounts once the mailbox is configured.
 const needsVerification = (user) => isMailConfigured() && PUBLIC_ROLES.includes(user.role) && !user.emailVerified;
@@ -17,21 +18,6 @@ const issueVerification = async (user) => {
 };
 
 const PUBLIC_ROLES = ['seeker', 'recruiter'];
-
-// httpOnly keeps the token out of reach of any injected/XSS'd JS; secure requires HTTPS in
-// production (dev runs over plain http://localhost, so this is conditional); sameSite:'lax'
-// is enough since the client and API are always same-site here, and is friendlier than
-// 'strict' for a link opened in a new tab right after signing in.
-const COOKIE_OPTS = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
-  path: '/',
-  maxAge: 7 * 24 * 60 * 60 * 1000, // matches the JWT's own 7d expiresIn
-};
-
-const setAuthCookie = (res, token) => res.cookie('token', token, COOKIE_OPTS);
-const clearAuthCookie = (res) => res.clearCookie('token', { ...COOKIE_OPTS, maxAge: undefined });
 
 const register = async (req, res) => {
   try {
@@ -86,7 +72,7 @@ const login = async (req, res) => {
     if (needsVerification(user))
       return res.status(403).json({ code: 'EMAIL_NOT_VERIFIED', message: 'Please verify your email address before signing in. We sent you a verification link when you registered.' });
 
-    if (user.twoFactorEnabled) {
+    if (user.twoFactorEnabled && !isDeviceTrusted(req, user.id)) {
       const tempToken = jwt.sign({ id: user.id, twoFactor: true }, process.env.JWT_SECRET, { expiresIn: '10m' });
       return res.json({ requiresTwoFactor: true, tempToken });
     }
@@ -106,7 +92,7 @@ const logout = (req, res) => {
 
 const verifyTwoFactorLogin = async (req, res) => {
   try {
-    const { tempToken, token } = req.body;
+    const { tempToken, token, rememberDevice } = req.body;
     let payload;
     try { payload = jwt.verify(tempToken, process.env.JWT_SECRET); }
     catch { return res.status(401).json({ message: 'Your sign-in session expired. Please sign in again.' }); }
@@ -120,6 +106,7 @@ const verifyTwoFactorLogin = async (req, res) => {
 
     const realToken = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
     setAuthCookie(res, realToken);
+    if (rememberDevice) setTrustedDeviceCookie(res, user.id);
     res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });

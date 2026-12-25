@@ -1,6 +1,7 @@
 const { generateSecret, generateURI, verify } = require('otplib');
 const QRCode = require('qrcode');
 const { User } = require('../models');
+const { clearTrustedDeviceCookie } = require('../utils/authCookies');
 
 const ISSUER = 'IIPA Jobs';
 const TWO_FA_ROLES = ['recruiter', 'admin'];
@@ -52,6 +53,7 @@ const disableTwoFactor = async (req, res) => {
       return res.status(400).json({ message: 'Invalid code.' });
 
     await user.update({ twoFactorEnabled: false, twoFactorSecret: null });
+    clearTrustedDeviceCookie(res);
     res.json({ message: 'Two-factor authentication has been disabled.' });
   } catch (err) {
     res.status(500).json({ message: err.message });

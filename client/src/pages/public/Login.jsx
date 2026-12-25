@@ -17,6 +17,7 @@ export default function Login() {
   const [tempToken, setTempToken] = useState(null);
   const [twoFaCode, setTwoFaCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberDevice, setRememberDevice] = useState(false);
 
   const handleSubmit = async e => {
     e.preventDefault(); setLoading(true); setError(''); setUnverified(false); setResendMsg('');
@@ -33,7 +34,7 @@ export default function Login() {
   const handleTwoFaSubmit = async e => {
     e.preventDefault(); setLoading(true); setError('');
     try {
-      const user = await verifyTwoFactorLogin(tempToken, twoFaCode);
+      const user = await verifyTwoFactorLogin(tempToken, twoFaCode, rememberDevice);
       navigate(user.role==='recruiter' ? '/recruiter/dashboard' : '/seeker/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid code. Please try again.');
@@ -70,12 +71,16 @@ export default function Login() {
                   onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
                   placeholder="000000" />
               </div>
+              <label style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'13px', color:'#555', cursor:'pointer' }}>
+                <input type="checkbox" checked={rememberDevice} onChange={e => setRememberDevice(e.target.checked)} />
+                Remember this device for 30 days
+              </label>
               {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
               <button type="submit" disabled={loading || twoFaCode.length !== 6}
                 style={{ background:BLUE, color:'#fff', fontWeight:700, fontSize:'15px', padding:'12px', borderRadius:'24px', border:'none', opacity:(loading || twoFaCode.length !== 6)?0.65:1, cursor:(loading || twoFaCode.length !== 6)?'not-allowed':'pointer', marginTop:'4px' }}>
                 {loading ? 'Verifying…' : 'Verify & Sign in'}
               </button>
-              <button type="button" onClick={() => { setTempToken(null); setTwoFaCode(''); setError(''); }}
+              <button type="button" onClick={() => { setTempToken(null); setTwoFaCode(''); setError(''); setRememberDevice(false); }}
                 style={{ background:'none', border:'none', color:'#666', fontSize:'13px', cursor:'pointer', padding:0 }}>
                 ← Back to sign in
               </button>
