@@ -134,8 +134,8 @@ export default function AdminPanel() {
   // ---------- Users ----------
   const saveUser = async (e) => {
     e.preventDefault();
-    const { id, fullName, email, role, isActive } = editUser;
-    await api.put(`/admin/users/${id}`, { fullName, email, role, isActive });
+    const { id, fullName, email, role, isActive, newPassword } = editUser;
+    await api.put(`/admin/users/${id}`, { fullName, email, role, isActive, ...(newPassword ? { newPassword } : {}) });
     setEditUser(null);
     loadAll();
   };
@@ -791,6 +791,9 @@ export default function AdminPanel() {
             <label style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'13px', marginBottom:'14px' }}>
               <input type="checkbox" checked={!!editUser.isActive} onChange={e => setEditUser({ ...editUser, isActive:e.target.checked })} /> Active
             </label>
+            <label style={{ fontSize:'12.5px', color:'#555' }}>Reset Password (leave blank to keep current)</label>
+            <input style={inp} type="password" placeholder="New password — 6+ characters" minLength={6}
+              value={editUser.newPassword || ''} onChange={e => setEditUser({ ...editUser, newPassword:e.target.value })} />
             <button type="submit" style={{ ...btnPrimary, width:'100%' }}>Save Changes</button>
           </form>
         </Modal>

@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const { Op, fn, col, literal } = require('sequelize');
 const { User, Job, Application, Album, AlbumImage, Event, SiteSetting } = require('../models');
 const { containsPayToApplyLanguage } = require('./jobController');
@@ -21,10 +22,15 @@ const getUsers = async (req, res) => {
 
 const updateUser = async (req, res) => {
   try {
-    const { fullName, email, role, isActive, approvalStatus, nationality } = req.body;
+    const { fullName, email, role, isActive, approvalStatus, nationality, newPassword } = req.body;
     const user = await User.findByPk(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
-    await user.update({ fullName, email, role, isActive, approvalStatus, nationality });
+    const updates = { fullName, email, role, isActive, approvalStatus, nationality };
+    if (newPassword) {
+      if (String(newPassword).length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+      updates.password = await bcrypt.hash(newPassword, 10);
+    }
+    await user.update(updates);
     const clean = await User.findByPk(user.id, { attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'twoFactorSecret'] } });
     res.json(clean);
   } catch (err) { res.status(500).json({ message: err.message }); }
