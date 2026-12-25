@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'IIPA Jobs — Connecting Professionals with Career Opportunities',
+        name: 'IIPA Jobs',
         short_name: 'IIPA Jobs',
         description: 'Search live vacancies, build your profile, and apply directly — free for job seekers, always.',
         theme_color: '#1a237e',
