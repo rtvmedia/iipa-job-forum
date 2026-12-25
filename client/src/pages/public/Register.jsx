@@ -15,6 +15,7 @@ export default function Register() {
   const [error, setError]     = useState('');
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(null); // set when the server asks us to verify the email first
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async e => {
     e.preventDefault(); setError('');
@@ -82,8 +83,14 @@ export default function Register() {
             </div>
             <div>
               <label htmlFor="reg-password" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password *</label>
-              <input id="reg-password" type="password" required minLength={6} value={form.password} onChange={e=>set('password',e.target.value)}
-                style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="6+ characters" />
+              <div style={{ position:'relative' }}>
+                <input id="reg-password" type={showPassword ? 'text' : 'password'} required minLength={6} value={form.password} onChange={e=>set('password',e.target.value)}
+                  style={{ ...inp, paddingRight:'38px' }} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'} placeholder="6+ characters" />
+                <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{ position:'absolute', right:'8px', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:'16px', lineHeight:1, padding:'4px' }}>
+                  {showPassword ? '🙈' : '👁️'}
+                </button>
+              </div>
             </div>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px' }}>
               <div>

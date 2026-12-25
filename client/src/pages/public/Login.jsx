@@ -16,6 +16,7 @@ export default function Login() {
   const [resendMsg, setResendMsg] = useState('');
   const [tempToken, setTempToken] = useState(null);
   const [twoFaCode, setTwoFaCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async e => {
     e.preventDefault(); setLoading(true); setError(''); setUnverified(false); setResendMsg('');
@@ -89,9 +90,15 @@ export default function Login() {
             </div>
             <div>
               <label htmlFor="login-password" style={{ display:'block', fontSize:'13px', fontWeight:500, color:'#333', marginBottom:'5px' }}>Password</label>
-              <input id="login-password" type="password" required value={form.password} onChange={e => setForm(f=>({...f,password:e.target.value}))}
-                style={inp} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
-                placeholder="••••••••" />
+              <div style={{ position:'relative' }}>
+                <input id="login-password" type={showPassword ? 'text' : 'password'} required value={form.password} onChange={e => setForm(f=>({...f,password:e.target.value}))}
+                  style={{ ...inp, paddingRight:'38px' }} onFocus={e=>e.target.style.borderColor=BLUE} onBlur={e=>e.target.style.borderColor='#ddd'}
+                  placeholder="••••••••" />
+                <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{ position:'absolute', right:'8px', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:'16px', lineHeight:1, padding:'4px' }}>
+                  {showPassword ? '🙈' : '👁️'}
+                </button>
+              </div>
             </div>
             {error && <p role="alert" style={{ color:'#c62828', fontSize:'13px' }}>{error}</p>}
             {unverified && (
