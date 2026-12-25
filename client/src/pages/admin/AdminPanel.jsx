@@ -94,6 +94,10 @@ export default function AdminPanel() {
   const [loading, setLoading]           = useState(false);
 
   const [editUser, setEditUser]           = useState(null);
+  const [resetPwUser, setResetPwUser]     = useState(null);
+  const [resetPwValue, setResetPwValue]   = useState('');
+  const [resetPwVisible, setResetPwVisible] = useState(false);
+  const [resetPwError, setResetPwError]   = useState('');
   const [viewUser, setViewUser]           = useState(null);
   const [jobModal, setJobModal]           = useState(null); // {} for create, job obj for edit
   const [editApprovalUser, setEditApprovalUser] = useState(null);
@@ -143,6 +147,20 @@ export default function AdminPanel() {
     if (!confirm('Delete this user permanently?')) return;
     await api.delete(`/admin/users/${id}`);
     loadAll();
+  };
+  const openResetPassword = (u) => {
+    setResetPwUser(u); setResetPwValue(''); setResetPwVisible(false); setResetPwError('');
+  };
+  const submitResetPassword = async (e) => {
+    e.preventDefault();
+    setResetPwError('');
+    if (resetPwValue.length < 6) { setResetPwError('Password must be at least 6 characters.'); return; }
+    try {
+      await api.put(`/admin/users/${resetPwUser.id}`, { newPassword: resetPwValue });
+      setResetPwUser(null);
+    } catch (err) {
+      setResetPwError(err.response?.data?.message || 'Could not reset the password.');
+    }
   };
   const assignRole = async (id, role) => {
     await api.put(`/admin/users/${id}/role`, { role });
@@ -370,6 +388,7 @@ export default function AdminPanel() {
                       {u.role !== 'admin' && u.id !== user.id && <button onClick={() => assignRole(u.id,'admin')} style={{ background:'#fff', color:'#444', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:'1px solid #ccc', cursor:'pointer' }}>Make Admin</button>}
                       <button onClick={() => setViewUser(u)} style={{ background:'#fff', color:INDIGO, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${INDIGO}`, cursor:'pointer' }}>View</button>
                       <button onClick={() => setEditUser({ ...u })} style={{ background:'#fff', color:GOLD, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${GOLD}`, cursor:'pointer' }}>Edit</button>
+                      <button onClick={() => openResetPassword(u)} style={{ background:'#fff', color:'#555', fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:'1px solid #999', cursor:'pointer' }}>Reset Password</button>
                       {u.id !== user.id && <button onClick={() => removeUser(u.id)} style={{ background:'#fff', color:RED, fontSize:'12px', fontWeight:600, padding:'5px 12px', borderRadius:'12px', border:`1px solid ${RED}`, cursor:'pointer' }}>Delete</button>}
                     </div>
                   </div>
@@ -791,10 +810,26 @@ export default function AdminPanel() {
             <label style={{ display:'flex', alignItems:'center', gap:'8px', fontSize:'13px', marginBottom:'14px' }}>
               <input type="checkbox" checked={!!editUser.isActive} onChange={e => setEditUser({ ...editUser, isActive:e.target.checked })} /> Active
             </label>
-            <label style={{ fontSize:'12.5px', color:'#555' }}>Reset Password (leave blank to keep current)</label>
-            <input style={inp} type="password" placeholder="New password — 6+ characters" minLength={6}
-              value={editUser.newPassword || ''} onChange={e => setEditUser({ ...editUser, newPassword:e.target.value })} />
             <button type="submit" style={{ ...btnPrimary, width:'100%' }}>Save Changes</button>
+          </form>
+        </Modal>
+      )}
+
+      {resetPwUser && (
+        <Modal title={`Reset Password — ${resetPwUser.fullName}`} onClose={() => setResetPwUser(null)}>
+          <form onSubmit={submitResetPassword}>
+            <p style={{ fontSize:'12.5px', color:'#777', marginBottom:'10px' }}>{resetPwUser.email}</p>
+            <label style={{ fontSize:'12.5px', color:'#555' }}>New Password</label>
+            <div style={{ position:'relative', marginBottom:'6px' }}>
+              <input style={{ ...inp, paddingRight:'38px' }} type={resetPwVisible ? 'text' : 'password'} minLength={6}
+                placeholder="6+ characters" value={resetPwValue} onChange={e => setResetPwValue(e.target.value)} required autoFocus />
+              <button type="button" onClick={() => setResetPwVisible(v => !v)} aria-label={resetPwVisible ? 'Hide password' : 'Show password'}
+                style={{ position:'absolute', right:'8px', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:'16px', lineHeight:1, padding:'4px' }}>
+                {resetPwVisible ? '🙈' : '👁️'}
+              </button>
+            </div>
+            {resetPwError && <p style={{ color:RED, fontSize:'12.5px', marginBottom:'10px' }}>{resetPwError}</p>}
+            <button type="submit" style={{ ...btnPrimary, width:'100%' }}>Reset Password</button>
           </form>
         </Modal>
       )}
